@@ -1,0 +1,615 @@
+---
+import ConsultationForm from '../components/ConsultationForm';
+
+const _rawBase = import.meta.env.BASE_URL || '/';
+const base = _rawBase.endsWith('/') ? _rawBase : _rawBase + '/';
+---
+
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Agenda tu consulta gratuita | HookBloq</title>
+    <meta name="description" content="Agenda una consulta gratuita para automatizar tu negocio con IA. Disponible en Colombia y Venezuela." />
+    <link rel="icon" type="image/svg+xml" href={`${base}favicon.svg`} />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400..700&family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css"
+    />
+    <meta property="og:title" content="Agenda tu consulta gratuita | HookBloq" />
+    <meta property="og:description" content="Automatiza tu negocio con IA. Disponible en Colombia y Venezuela." />
+    <meta property="og:type" content="website" />
+    <style is:global>
+      :root {
+        --font-display: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+        --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+        --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+        --color-bg: #f5f5f0;
+        --color-bg-elevated: #ffffff;
+        --color-ink: #0a0a0a;
+        --color-ink-muted: #6b6b6b;
+        --color-ink-subtle: #a3a3a3;
+        --color-ink-inverse: #fafafa;
+        --color-border: #0a0a0a;
+        --color-border-muted: #d4d4d4;
+        --color-accent: #ffd400;
+        --color-accent-2: #ff3b00;
+        --shadow-brutal-sm: 3px 3px 0 0 #0a0a0a;
+        --shadow-brutal: 6px 6px 0 0 #0a0a0a;
+      }
+
+      *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+      html {
+        background: var(--color-bg);
+        color: var(--color-ink);
+        font-family: var(--font-sans);
+        -webkit-font-smoothing: antialiased;
+        scroll-behavior: smooth;
+      }
+      body {
+        min-height: 100vh;
+        line-height: 1.6;
+      }
+
+      .cf-page {
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: 4rem 1rem 3rem;
+        background-image:
+          linear-gradient(to right, rgba(10,10,10,0.04) 1px, transparent 1px),
+          linear-gradient(to bottom, rgba(10,10,10,0.04) 1px, transparent 1px);
+        background-size: 48px 48px;
+      }
+
+      .cf-back {
+        position: fixed;
+        top: 1rem;
+        left: 1rem;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        padding: 0.5rem 0.9rem;
+        background: var(--color-bg-elevated);
+        border: 3px solid var(--color-border);
+        box-shadow: var(--shadow-brutal-sm);
+        text-decoration: none;
+        color: var(--color-ink);
+        font-family: var(--font-mono);
+        font-size: 0.7rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        z-index: 10;
+        transition: all 0.2s ease;
+      }
+      .cf-back:hover { box-shadow: var(--shadow-brutal); transform: translate(-2px, -2px); }
+
+      .cf-brand {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        margin-bottom: 1.25rem;
+      }
+      .cf-brand-name {
+        font-family: var(--font-display);
+        font-weight: 800;
+        font-size: 1.1rem;
+        letter-spacing: -0.03em;
+        text-decoration: none;
+        color: var(--color-ink);
+      }
+
+      .cf-container {
+        width: 100%;
+        max-width: 720px;
+        display: flex;
+        flex-direction: column;
+      }
+
+      /* ===== Consultation Form (React) ===== */
+      .consultation-form {
+        display: flex;
+        flex-direction: column;
+        gap: 1.25rem;
+      }
+
+      .consultation-intro {
+        text-align: center;
+        padding: 1rem 0 0.5rem;
+        animation: cfFadeIn 0.6s ease forwards;
+      }
+
+      .consultation-tag {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        font-family: var(--font-mono);
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        font-size: 0.6rem;
+        padding: 0.25rem 0.65rem;
+        border: 2px solid var(--color-border);
+        background: var(--color-accent);
+        color: var(--color-ink);
+        margin-bottom: 0.85rem;
+      }
+
+      .consultation-title {
+        font-family: var(--font-display);
+        font-weight: 800;
+        font-size: clamp(1.75rem, 4vw, 2.5rem);
+        line-height: 1.05;
+        letter-spacing: -0.03em;
+        margin-bottom: 0.5rem;
+      }
+
+      .consultation-subtitle {
+        font-size: 0.95rem;
+        color: var(--color-ink-muted);
+        line-height: 1.55;
+        max-width: 42ch;
+        margin: 0 auto;
+      }
+
+      .consultation-cards {
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+      }
+
+      .consultation-card {
+        position: relative;
+        background: var(--color-bg-elevated);
+        border: 3px solid var(--color-border);
+        box-shadow: var(--shadow-brutal-sm);
+        padding: 1.25rem 1.25rem 1.1rem;
+        transition: box-shadow 0.2s ease, transform 0.2s ease;
+        animation: cfSlideUp 0.4s ease forwards;
+        opacity: 0;
+      }
+      .consultation-card:hover {
+        box-shadow: var(--shadow-brutal);
+        transform: translate(-2px, -2px);
+      }
+
+      .consultation-card-header {
+        display: flex;
+        align-items: baseline;
+        gap: 0.65rem;
+        margin-bottom: 0.7rem;
+      }
+      .consultation-card-num {
+        font-family: var(--font-mono);
+        font-size: 0.7rem;
+        font-weight: 700;
+        color: var(--color-ink-subtle);
+        letter-spacing: 0.06em;
+        padding-top: 0.1rem;
+      }
+      .consultation-card-header .form-label {
+        font-family: var(--font-mono);
+        font-size: 0.72rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: var(--color-ink);
+        flex: 1;
+      }
+      .consultation-optional {
+        font-weight: 600;
+        color: var(--color-ink-subtle);
+        text-transform: none;
+        font-size: 0.7rem;
+        letter-spacing: 0;
+      }
+
+      .consultation-input {
+        width: 100%;
+        background: transparent;
+        color: var(--color-ink);
+        border: none;
+        border-bottom: 3px solid var(--color-ink);
+        padding: 0.75rem 0.25rem;
+        font-size: 1rem;
+        font-family: var(--font-sans);
+        outline: none;
+        transition: border-color 0.2s;
+      }
+      .consultation-input:focus { border-color: var(--color-accent-2); }
+      .consultation-input::placeholder { color: var(--color-ink-subtle); }
+      textarea.consultation-input { resize: vertical; min-height: 80px; line-height: 1.5; }
+
+      .consultation-card-help {
+        font-family: var(--font-mono);
+        font-size: 0.65rem;
+        color: var(--color-ink-muted);
+        margin-top: 0.5rem;
+        letter-spacing: 0.02em;
+      }
+      .consultation-card-counter {
+        font-family: var(--font-mono);
+        font-size: 0.6rem;
+        color: var(--color-ink-subtle);
+        margin-top: 0.4rem;
+        text-align: right;
+      }
+
+      .consultation-submit {
+        align-self: stretch;
+        margin-top: 0.5rem;
+      }
+
+      .consultation-footer-note {
+        font-family: var(--font-mono);
+        font-size: 0.65rem;
+        color: var(--color-ink-muted);
+        text-align: center;
+        line-height: 1.5;
+      }
+      .consultation-footer-note i { color: var(--color-accent-2); }
+
+      /* ===== Success view ===== */
+      .consultation-success {
+        display: flex;
+        flex-direction: column;
+        gap: 1.75rem;
+        animation: cfFadeIn 0.5s ease forwards;
+      }
+
+      .consultation-success-head {
+        text-align: center;
+        padding: 1.5rem 0 0.5rem;
+      }
+      .consultation-success-check {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 4rem;
+        height: 4rem;
+        background: var(--color-accent);
+        border: 3px solid var(--color-border);
+        box-shadow: var(--shadow-brutal);
+        font-size: 2rem;
+        color: var(--color-ink);
+        margin-bottom: 1rem;
+      }
+      .consultation-success-title {
+        font-family: var(--font-display);
+        font-weight: 800;
+        font-size: clamp(1.75rem, 4vw, 2.5rem);
+        letter-spacing: -0.03em;
+        margin-bottom: 0.5rem;
+      }
+      .consultation-success-text {
+        color: var(--color-ink-muted);
+        font-size: 0.95rem;
+        line-height: 1.55;
+        max-width: 46ch;
+        margin: 0 auto;
+      }
+
+      .consultation-tracking-card {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 1.25rem;
+        align-items: start;
+        background: var(--color-bg-elevated);
+        border: 3px solid var(--color-border);
+        box-shadow: var(--shadow-brutal);
+        padding: 1.5rem;
+      }
+      @media (max-width: 540px) {
+        .consultation-tracking-card { grid-template-columns: 1fr; }
+      }
+
+      .consultation-tracking-left { display: flex; flex-direction: column; gap: 0.7rem; min-width: 0; }
+      .consultation-tracking-url {
+        font-family: var(--font-mono);
+        font-size: 0.75rem;
+        word-break: break-all;
+        background: var(--color-bg);
+        border: 2px dashed var(--color-border-muted);
+        padding: 0.6rem 0.7rem;
+        color: var(--color-ink);
+      }
+      .consultation-tracking-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        margin-top: 0.25rem;
+      }
+      .consultation-tracking-hint {
+        font-family: var(--font-mono);
+        font-size: 0.65rem;
+        color: var(--color-ink-muted);
+        margin-top: 0.35rem;
+        line-height: 1.5;
+      }
+      .consultation-tracking-hint i { color: var(--color-accent-2); }
+
+      .consultation-tracking-qr {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: 0.5rem;
+      }
+
+      .consultation-qr-wrap {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0.45rem;
+      }
+      .consultation-qr-wrap canvas {
+        border: 3px solid var(--color-border);
+        box-shadow: var(--shadow-brutal-sm);
+        display: block;
+        background: #fff;
+      }
+      .consultation-qr-caption {
+        font-family: var(--font-mono);
+        font-size: 0.6rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: var(--color-ink-muted);
+      }
+
+      .consultation-success-what {
+        background: var(--color-bg-elevated);
+        border: 3px solid var(--color-border);
+        box-shadow: var(--shadow-brutal-sm);
+        padding: 1.5rem;
+      }
+
+      .consultation-steps {
+        list-style: none;
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 0.85rem;
+      }
+      .consultation-steps li {
+        display: flex;
+        align-items: flex-start;
+        gap: 0.75rem;
+      }
+      .consultation-step-num {
+        flex-shrink: 0;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 1.75rem;
+        height: 1.75rem;
+        background: var(--color-ink);
+        color: var(--color-ink-inverse);
+        font-family: var(--font-mono);
+        font-size: 0.75rem;
+        font-weight: 700;
+        border: 2px solid var(--color-ink);
+      }
+
+      /* Utilidades reutilizadas desde app.css (definidas inline para self-contain) */
+      .alert {
+        padding: 1rem 1.25rem;
+        border: 3px solid var(--color-border);
+        font-family: var(--font-mono);
+        font-size: 0.8rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+      }
+      .alert-error { background: var(--color-accent-2); color: #fff; }
+
+      /* Alertas contextualizadas (post-anti-spam) */
+      .consultation-alert {
+        display: flex;
+        gap: 0.85rem;
+        padding: 1rem 1.25rem;
+        border: 3px solid var(--color-border);
+        background: var(--color-bg-elevated);
+        box-shadow: var(--shadow-brutal-sm);
+      }
+      .consultation-alert-icon {
+        flex-shrink: 0;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 2.5rem;
+        height: 2.5rem;
+        background: var(--color-ink);
+        color: var(--color-ink-inverse);
+        border: 2px solid var(--color-border);
+        font-size: 1.25rem;
+      }
+      .consultation-alert-body { flex: 1; display: flex; flex-direction: column; gap: 0.25rem; }
+      .consultation-alert-title {
+        font-family: var(--font-display);
+        font-weight: 800;
+        font-size: 1rem;
+        letter-spacing: -0.02em;
+        text-transform: none;
+        line-height: 1.1;
+        color: var(--color-ink);
+      }
+      .consultation-alert-msg {
+        font-family: var(--font-sans);
+        font-size: 0.85rem;
+        line-height: 1.45;
+        color: var(--color-ink-muted);
+        text-transform: none;
+        font-weight: 500;
+      }
+      .consultation-alert-hint {
+        font-family: var(--font-mono);
+        font-size: 0.7rem;
+        margin-top: 0.4rem;
+        padding-top: 0.5rem;
+        border-top: 2px dashed var(--color-border-muted);
+        color: var(--color-ink-muted);
+        line-height: 1.5;
+      }
+      .consultation-alert-cta {
+        align-self: flex-start;
+        margin-top: 0.5rem;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        padding: 0.5rem 0.9rem;
+        background: var(--color-ink);
+        color: var(--color-ink-inverse);
+        border: 2px solid var(--color-ink);
+        font-family: var(--font-mono);
+        font-size: 0.7rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        text-decoration: none;
+        transition: all 0.2s ease;
+      }
+      .consultation-alert-cta:hover {
+        background: var(--color-accent);
+        color: var(--color-ink);
+        border-color: var(--color-ink);
+      }
+
+      .consultation-alert-duplicate { background: #fff8d6; }
+      .consultation-alert-duplicate .consultation-alert-icon { background: var(--color-accent); color: var(--color-ink); }
+
+      .consultation-alert-rate_limit { background: #ffe0d6; }
+      .consultation-alert-rate_limit .consultation-alert-icon { background: var(--color-accent-2); color: #fff; }
+
+      .consultation-alert-blacklist { background: #ffe0d6; }
+      .consultation-alert-blacklist .consultation-alert-icon { background: var(--color-accent-2); color: #fff; }
+
+      .consultation-alert-validation { background: #fff8d6; }
+      .consultation-alert-validation .consultation-alert-icon { background: var(--color-accent); color: var(--color-ink); }
+
+      .consultation-alert-unknown { background: #ffe0d6; }
+      .consultation-alert-unknown .consultation-alert-icon { background: var(--color-accent-2); color: #fff; }
+
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-family: var(--font-mono);
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        padding: 0.75rem 1.5rem;
+        cursor: pointer;
+        text-decoration: none;
+        border: 3px solid var(--color-border);
+        transition: all 0.2s ease;
+        font-size: 0.8rem;
+        background: transparent;
+        color: var(--color-ink);
+      }
+      .btn:hover:not(:disabled) { transform: translate(-2px, -2px); }
+      .btn:active:not(:disabled) { transform: translate(0, 0); }
+      .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+      .btn-primary { background: var(--color-accent); color: var(--color-ink); box-shadow: var(--shadow-brutal-sm); }
+      .btn-primary:hover:not(:disabled) { box-shadow: var(--shadow-brutal); }
+
+      .btn-outline { background: var(--color-bg-elevated); box-shadow: var(--shadow-brutal-sm); }
+      .btn-outline:hover:not(:disabled) { box-shadow: var(--shadow-brutal); }
+
+      .btn-ghost { background: transparent; border-color: transparent; box-shadow: none; }
+      .btn-ghost:hover:not(:disabled) { background: var(--color-ink); color: var(--color-ink-inverse); }
+
+      .btn-sm { padding: 0.5rem 1rem; font-size: 0.7rem; }
+      .btn-md { padding: 0.6rem 1.1rem; font-size: 0.72rem; }
+      .btn-lg { padding: 1rem 2rem; font-size: 1rem; }
+
+      .font-display { font-family: var(--font-display); }
+      .font-mono { font-family: var(--font-mono); }
+      .font-extrabold { font-weight: 800; }
+      .font-bold { font-weight: 700; }
+      .text-sm { font-size: 0.875rem; }
+      .text-ink-muted { color: var(--color-ink-muted); }
+      .mb-3 { margin-bottom: 0.75rem; }
+      .w-full { width: 100%; }
+
+      .loading-spinner {
+        display: inline-block;
+        width: 1.25rem;
+        height: 1.25rem;
+        border: 3px solid var(--color-border-muted);
+        border-top-color: var(--color-ink);
+        animation: spin 0.8s linear infinite;
+      }
+      @keyframes spin { to { transform: rotate(360deg); } }
+
+      .form-label {
+        font-family: var(--font-mono);
+        font-size: 0.7rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+      }
+
+      @keyframes cfSlideUp {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+      @keyframes cfFadeIn {
+        from { opacity: 0; }
+        to { opacity: 1; }
+      }
+
+      /* Stagger de las cards */
+      .consultation-card:nth-child(1) { animation-delay: 0.05s; }
+      .consultation-card:nth-child(2) { animation-delay: 0.10s; }
+      .consultation-card:nth-child(3) { animation-delay: 0.15s; }
+      .consultation-card:nth-child(4) { animation-delay: 0.20s; }
+      .consultation-card:nth-child(5) { animation-delay: 0.25s; }
+      .consultation-card:nth-child(6) { animation-delay: 0.30s; }
+      .consultation-card:nth-child(7) { animation-delay: 0.35s; }
+      .consultation-card:nth-child(8) { animation-delay: 0.40s; }
+      .consultation-card:nth-child(9) { animation-delay: 0.45s; }
+      .consultation-card:nth-child(10) { animation-delay: 0.50s; }
+      .consultation-card:nth-child(11) { animation-delay: 0.55s; }
+      .consultation-card:nth-child(12) { animation-delay: 0.60s; }
+
+      @media (max-width: 540px) {
+        .cf-page { padding: 3rem 0.75rem 2rem; }
+        .consultation-card { padding: 1rem; }
+        .consultation-tracking-card { padding: 1rem; }
+      }
+    </style>
+  </head>
+  <body>
+    <a href={`${base}links`} class="cf-back" title="Volver a links">
+      <i class="bi bi-arrow-left"></i> Volver
+    </a>
+
+    <div class="cf-page">
+      <a href={base} class="cf-brand" aria-label="HookBloq inicio">
+        <svg width="32" height="32" viewBox="0 0 54 54" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <rect x="8" y="8" width="44" height="44" fill="#0a0a0a" />
+          <rect x="2" y="2" width="44" height="44" fill="#ffd400" stroke="#0a0a0a" stroke-width="4" />
+          <rect x="16" y="16" width="16" height="16" fill="#0a0a0a" />
+        </svg>
+        <span class="cf-brand-name">HookBloq</span>
+      </a>
+
+      <div class="cf-container">
+        <ConsultationForm client:load />
+      </div>
+    </div>
+  </body>
+</html>

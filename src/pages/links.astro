@@ -14,6 +14,16 @@ const { data: links, error } = await supabase
   .order('sort_order', { ascending: true });
 
 const activeLinks: Link[] = links ?? [];
+
+// Resuelve URLs relativas (que empiezan con /) anteponiendo el base path
+// para que funcionen tanto en local (/) como en GitHub Pages (/hookbloq/).
+function resolveUrl(url: string): string {
+  if (!url) return url;
+  if (url.startsWith('/') && !url.startsWith('//')) {
+    return base + url.slice(1);
+  }
+  return url;
+}
 ---
 
 <!DOCTYPE html>
@@ -324,11 +334,14 @@ const activeLinks: Link[] = links ?? [];
               <p style="font-family:var(--font-mono);font-size:0.75rem;font-weight:700;text-transform:uppercase;color:var(--color-ink-muted)">Proximamente</p>
             </div>
           ) : (
-            activeLinks.map((link: Link) => (
+            activeLinks.map((link: Link) => {
+              const resolved = resolveUrl(link.url);
+              const isInternal = link.url.startsWith('/') && !link.url.startsWith('//');
+              return (
               <a
-                href={link.url}
-                target="_blank"
-                rel="noopener noreferrer"
+                href={resolved}
+                target={isInternal ? undefined : '_blank'}
+                rel={isInternal ? undefined : 'noopener noreferrer'}
                 class="link-item"
               >
                 {link.icon && (
@@ -346,7 +359,8 @@ const activeLinks: Link[] = links ?? [];
                   <i class="bi bi-arrow-up-right"></i>
                 </span>
               </a>
-            ))
+              );
+            })
           )
         }
       </div>

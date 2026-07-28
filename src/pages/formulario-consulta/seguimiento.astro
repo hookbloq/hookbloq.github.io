@@ -1,0 +1,415 @@
+---
+import { supabase } from '../../lib/supabase';
+
+const _rawBase = import.meta.env.BASE_URL || '/';
+const base = _rawBase.endsWith('/') ? _rawBase : _rawBase + '/';
+---
+
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Estado de tu solicitud | HookBloq</title>
+    <meta name="description" content="Revisa el estado de tu solicitud de consulta gratuita." />
+    <link rel="icon" type="image/svg+xml" href={`${base}favicon.svg`} />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400..700&family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css"
+    />
+    <style is:global>
+      :root {
+        --font-display: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+        --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+        --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+        --color-bg: #f5f5f0;
+        --color-bg-elevated: #ffffff;
+        --color-ink: #0a0a0a;
+        --color-ink-muted: #6b6b6b;
+        --color-ink-subtle: #a3a3a3;
+        --color-ink-inverse: #fafafa;
+        --color-border: #0a0a0a;
+        --color-accent: #ffd400;
+        --color-accent-2: #ff3b00;
+        --shadow-brutal-sm: 3px 3px 0 0 #0a0a0a;
+        --shadow-brutal: 6px 6px 0 0 #0a0a0a;
+      }
+      *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+      html { background: var(--color-bg); color: var(--color-ink); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
+      body { min-height: 100vh; line-height: 1.6; }
+
+      .cs-page {
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: flex-start;
+        padding: 3rem 1rem 3rem;
+        background-image:
+          linear-gradient(to right, rgba(10,10,10,0.04) 1px, transparent 1px),
+          linear-gradient(to bottom, rgba(10,10,10,0.04) 1px, transparent 1px);
+        background-size: 48px 48px;
+      }
+
+      .cs-back {
+        position: fixed; top: 1rem; left: 1rem;
+        display: inline-flex; align-items: center; gap: 0.4rem;
+        padding: 0.5rem 0.9rem; background: var(--color-bg-elevated);
+        border: 3px solid var(--color-border); box-shadow: var(--shadow-brutal-sm);
+        text-decoration: none; color: var(--color-ink);
+        font-family: var(--font-mono); font-size: 0.7rem; font-weight: 700;
+        text-transform: uppercase; letter-spacing: 0.04em;
+        z-index: 10; transition: all 0.2s ease;
+      }
+      .cs-back:hover { box-shadow: var(--shadow-brutal); transform: translate(-2px, -2px); }
+
+      .cs-brand {
+        display: flex; align-items: center; gap: 0.5rem; margin-bottom: 1.5rem;
+        text-decoration: none; color: var(--color-ink);
+      }
+      .cs-brand-name {
+        font-family: var(--font-display); font-weight: 800; font-size: 1.1rem;
+        letter-spacing: -0.03em;
+      }
+
+      .cs-container { width: 100%; max-width: 540px; display: flex; flex-direction: column; gap: 1.25rem; }
+
+      .cs-card {
+        background: var(--color-bg-elevated);
+        border: 3px solid var(--color-border);
+        box-shadow: var(--shadow-brutal);
+        padding: 1.75rem 1.5rem;
+        animation: csFadeIn 0.5s ease forwards;
+      }
+
+      .cs-tag {
+        display: inline-flex; align-items: center; gap: 0.35rem;
+        font-family: var(--font-mono); font-weight: 700;
+        text-transform: uppercase; letter-spacing: 0.06em;
+        font-size: 0.6rem; padding: 0.25rem 0.65rem;
+        border: 2px solid var(--color-border);
+        margin-bottom: 0.75rem;
+      }
+      .cs-tag-ink { background: var(--color-ink); color: var(--color-ink-inverse); }
+      .cs-tag-accent { background: var(--color-accent); color: var(--color-ink); }
+
+      .cs-title {
+        font-family: var(--font-display); font-weight: 800;
+        font-size: clamp(1.4rem, 4vw, 1.9rem);
+        letter-spacing: -0.03em; line-height: 1.1;
+        margin-bottom: 0.4rem;
+      }
+      .cs-subtitle {
+        font-size: 0.9rem; color: var(--color-ink-muted);
+        line-height: 1.55; margin-bottom: 1.25rem;
+      }
+
+      .cs-status-row {
+        display: flex; align-items: center; justify-content: space-between;
+        padding: 0.85rem 1rem; background: var(--color-bg);
+        border: 2px solid var(--color-border); margin-bottom: 1.75rem;
+      }
+      .cs-status-label {
+        font-family: var(--font-mono); font-size: 0.7rem; font-weight: 700;
+        text-transform: uppercase; letter-spacing: 0.06em; color: var(--color-ink-muted);
+      }
+      .cs-status-value {
+        font-family: var(--font-display); font-weight: 800;
+        font-size: 1.1rem; letter-spacing: -0.02em;
+        padding: 0.25rem 0.6rem; border: 2px solid var(--color-border);
+        background: var(--color-accent); color: var(--color-ink);
+      }
+      .cs-status-value[data-status="read"] { background: #fff; }
+      .cs-status-value[data-status="contacted"] { background: var(--color-ink); color: var(--color-ink-inverse); }
+
+      /* Timeline */
+      .cs-timeline { position: relative; padding: 0 0 0 0; }
+      .cs-timeline::before {
+        content: ''; position: absolute;
+        left: 0.85rem; top: 0.5rem; bottom: 0.5rem;
+        width: 3px; background: var(--color-border-muted);
+      }
+      .cs-step {
+        position: relative; padding: 0 0 1.25rem 2.5rem;
+      }
+      .cs-step:last-child { padding-bottom: 0; }
+      .cs-step-dot {
+        position: absolute; left: 0; top: 0;
+        width: 1.75rem; height: 1.75rem;
+        display: flex; align-items: center; justify-content: center;
+        background: var(--color-bg-elevated);
+        border: 3px solid var(--color-border);
+        font-family: var(--font-mono); font-size: 0.65rem; font-weight: 700;
+        color: var(--color-ink-subtle);
+        z-index: 1;
+      }
+      .cs-step-dot-done {
+        background: var(--color-accent); color: var(--color-ink);
+      }
+      .cs-step-dot-current {
+        background: var(--color-ink); color: var(--color-ink-inverse);
+      }
+      .cs-step-title {
+        font-family: var(--font-display); font-weight: 800;
+        font-size: 0.95rem; line-height: 1.2; margin-bottom: 0.15rem;
+      }
+      .cs-step-desc {
+        font-size: 0.78rem; color: var(--color-ink-muted); line-height: 1.45;
+      }
+
+      /* Meta */
+      .cs-meta {
+        display: flex; flex-direction: column; gap: 0.5rem;
+        border-top: 2px solid var(--color-border-muted);
+        padding-top: 1rem; margin-top: 1.5rem;
+      }
+      .cs-meta-row {
+        display: flex; align-items: center; justify-content: space-between;
+        gap: 1rem; font-size: 0.78rem;
+      }
+      .cs-meta-key {
+        font-family: var(--font-mono); font-size: 0.65rem; font-weight: 700;
+        text-transform: uppercase; letter-spacing: 0.06em; color: var(--color-ink-muted);
+      }
+      .cs-meta-val { font-family: var(--font-mono); font-size: 0.75rem; color: var(--color-ink); }
+      .cs-tracking-id {
+        font-family: var(--font-mono); font-size: 0.65rem;
+        background: var(--color-bg); padding: 0.2rem 0.4rem;
+        border: 1px dashed var(--color-border-muted);
+        word-break: break-all;
+        max-width: 16ch; text-align: right;
+      }
+
+      /* Empty / error state */
+      .cs-empty {
+        text-align: center; padding: 1.5rem 1rem;
+      }
+      .cs-empty-icon {
+        font-size: 3rem; color: var(--color-ink-muted);
+        display: block; margin-bottom: 0.75rem;
+      }
+      .cs-empty-title {
+        font-family: var(--font-display); font-weight: 800;
+        font-size: 1.3rem; margin-bottom: 0.5rem;
+      }
+      .cs-empty-desc {
+        font-size: 0.85rem; color: var(--color-ink-muted);
+        margin-bottom: 1.25rem; max-width: 36ch; margin-left: auto; margin-right: auto;
+      }
+      .cs-empty-actions { display: flex; justify-content: center; gap: 0.5rem; flex-wrap: wrap; }
+
+      .cs-loading {
+        text-align: center; padding: 2.5rem 1rem;
+      }
+      .cs-loading .spinner {
+        display: inline-block; width: 2rem; height: 2rem;
+        border: 3px solid var(--color-border-muted);
+        border-top-color: var(--color-ink);
+        animation: spin 0.8s linear infinite; margin-bottom: 0.75rem;
+      }
+      .cs-loading p { font-family: var(--font-mono); font-size: 0.75rem; color: var(--color-ink-muted); }
+      @keyframes spin { to { transform: rotate(360deg); } }
+
+      .cs-btn {
+        display: inline-flex; align-items: center; gap: 0.5rem;
+        font-family: var(--font-mono); font-weight: 700;
+        text-transform: uppercase; letter-spacing: 0.04em;
+        padding: 0.6rem 1.1rem; cursor: pointer;
+        text-decoration: none; border: 3px solid var(--color-border);
+        font-size: 0.72rem; background: var(--color-bg-elevated); color: var(--color-ink);
+        box-shadow: var(--shadow-brutal-sm); transition: all 0.2s ease;
+      }
+      .cs-btn:hover { box-shadow: var(--shadow-brutal); transform: translate(-2px, -2px); }
+
+      .cs-footer-note {
+        font-family: var(--font-mono); font-size: 0.65rem;
+        color: var(--color-ink-muted); text-align: center;
+        padding-top: 1rem; line-height: 1.5;
+      }
+      .cs-footer-note a { color: var(--color-ink); font-weight: 700; }
+
+      @keyframes csFadeIn { from { opacity: 0; } to { opacity: 1; } }
+    </style>
+  </head>
+  <body>
+    <script is:inline define:vars={{ supabaseUrl: import.meta.env.VITE_SUPABASE_URL, supabaseAnonKey: import.meta.env.VITE_SUPABASE_ANON_KEY }}>
+      window.__SUPABASE_URL__ = supabaseUrl;
+      window.__SUPABASE_ANON_KEY__ = supabaseAnonKey;
+    </script>
+
+    <a href={`${base}links`} class="cs-back" title="Volver a links">
+      <i class="bi bi-arrow-left"></i> Volver
+    </a>
+
+    <div class="cs-page">
+      <a href={base} class="cs-brand" aria-label="HookBloq inicio">
+        <svg width="32" height="32" viewBox="0 0 54 54" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <rect x="8" y="8" width="44" height="44" fill="#0a0a0a" />
+          <rect x="2" y="2" width="44" height="44" fill="#ffd400" stroke="#0a0a0a" stroke-width="4" />
+          <rect x="16" y="16" width="16" height="16" fill="#0a0a0a" />
+        </svg>
+        <span class="cs-brand-name">HookBloq</span>
+      </a>
+
+      <div class="cs-container" id="cs-mount">
+        <div class="cs-card cs-loading">
+          <span class="spinner"></span>
+          <p>Consultando estado de tu solicitud...</p>
+        </div>
+      </div>
+
+      <p class="cs-footer-note">
+        HookBloq · Colombia y Venezuela · <a href={`${base}formulario-consulta`}>Nueva solicitud</a>
+      </p>
+    </div>
+
+    <script is:inline define:vars={{ base }}>
+      (function () {
+        const mount = document.getElementById('cs-mount');
+        if (!mount) return;
+
+        const params = new URLSearchParams(window.location.search);
+        const trackingId = params.get('tracking_id');
+        const supabaseUrl = window.__SUPABASE_URL__;
+        const supabaseKey = window.__SUPABASE_ANON_KEY__;
+
+        if (!trackingId) {
+          renderEmpty('Falta el identificador de seguimiento', 'Asegurate de abrir el enlace completo que recibiste al agendar la consulta.');
+          return;
+        }
+        if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(trackingId)) {
+          renderEmpty('Identificador invalido', 'El codigo de seguimiento no tiene el formato esperado.');
+          return;
+        }
+        if (!supabaseUrl || !supabaseKey) {
+          renderEmpty('Error de configuracion', 'No se pueden cargar las credenciales. Intenta mas tarde.');
+          return;
+        }
+
+        callRpc();
+
+        async function callRpc() {
+          try {
+            const url = supabaseUrl + '/rest/v1/rpc/get_consultation_status';
+            const res = await fetch(url, {
+              method: 'POST',
+              headers: {
+                'apikey': supabaseKey,
+                'Content-Type': 'application/json',
+                'Authorization': 'Bearer ' + supabaseKey,
+              },
+              body: JSON.stringify({ p_tracking_id: trackingId }),
+            });
+            if (!res.ok) {
+              throw new Error('HTTP ' + res.status);
+            }
+            const json = await res.json();
+            if (!json || (Array.isArray(json) && json.length === 0)) {
+              renderEmpty('Solicitud no encontrada', 'No encontramos una solicitud con ese codigo. Revisa que el enlace sea el correcto.');
+              return;
+            }
+            const row = Array.isArray(json) ? json[0] : json;
+            renderTracking(row);
+          } catch (err) {
+            console.error('[seguimiento] error:', err);
+            renderEmpty('No pudimos consultar el estado', 'Error: ' + (err.message || 'desconocido') + '. Intenta mas tarde.');
+          }
+        }
+
+        function formatDate(iso) {
+          if (!iso) return '';
+          const d = new Date(iso);
+          const months = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+          return d.getDate().toString().padStart(2,'0') + ' ' + months[d.getMonth()] + ' ' + d.getFullYear() + ' · ' +
+                 d.getHours().toString().padStart(2,'0') + ':' + d.getMinutes().toString().padStart(2,'0');
+        }
+
+        function escapeHtml(s) {
+          return String(s).replace(/[&<>"']/g, function (c) {
+            return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c];
+          });
+        }
+
+        function statusLabel(s) {
+          if (s === 'pending') return 'Recibida';
+          if (s === 'read') return 'En revision';
+          if (s === 'contacted') return 'Te contactamos';
+          return s;
+        }
+
+        function renderTracking(row) {
+          const status = row.status || 'pending';
+          const createdAt = formatDate(row.created_at);
+          const updatedAt = formatDate(row.updated_at);
+
+          const STEPS = [
+            { key: 'pending', num: '1', title: 'Solicitud recibida', desc: 'Llego a nuestro equipo. La agregamos a la cola de revision.' },
+            { key: 'read', num: '2', title: 'En revision', desc: 'La estamos leyendo y analizando para entender tu caso.' },
+            { key: 'contacted', num: '3', title: 'Te contactamos', desc: 'Ya te escribimos por WhatsApp o email con los siguientes pasos.' },
+          ];
+
+          const order = ['pending', 'read', 'contacted'];
+          const currentIdx = Math.max(0, order.indexOf(status));
+
+          const stepsHtml = STEPS.map((s, i) => {
+            const done = i < currentIdx;
+            const current = i === currentIdx;
+            const dotClass = current ? 'cs-step-dot cs-step-dot-current' : (done ? 'cs-step-dot cs-step-dot-done' : 'cs-step-dot');
+            const checkIcon = done ? '&#10003;' : s.num;
+            return '<div class="cs-step">' +
+              '<span class="' + dotClass + '">' + checkIcon + '</span>' +
+              '<div class="cs-step-title">' + escapeHtml(s.title) + '</div>' +
+              '<div class="cs-step-desc">' + escapeHtml(s.desc) + '</div>' +
+              '</div>';
+          }).join('');
+
+          mount.innerHTML =
+            '<div class="cs-card">' +
+              '<span class="cs-tag cs-tag-ink"><i class="bi bi-search"></i> Seguimiento</span>' +
+              '<h1 class="cs-title">Hola, ' + escapeHtml(row.name || '') + '</h1>' +
+              '<p class="cs-subtitle">Este es el estado actual de tu solicitud de consulta gratuita.</p>' +
+
+              '<div class="cs-status-row">' +
+                '<span class="cs-status-label">Estado actual</span>' +
+                '<span class="cs-status-value" data-status="' + escapeHtml(status) + '">' + statusLabel(status) + '</span>' +
+              '</div>' +
+
+              '<div class="cs-timeline">' + stepsHtml + '</div>' +
+
+              '<div class="cs-meta">' +
+                '<div class="cs-meta-row"><span class="cs-meta-key">Solicitada</span><span class="cs-meta-val">' + escapeHtml(createdAt) + '</span></div>' +
+                '<div class="cs-meta-row"><span class="cs-meta-key">Ultima actualizacion</span><span class="cs-meta-val">' + escapeHtml(updatedAt) + '</span></div>' +
+                '<div class="cs-meta-row"><span class="cs-meta-key">Codigo</span><span class="cs-tracking-id">' + escapeHtml(row.tracking_id || '') + '</span></div>' +
+              '</div>' +
+            '</div>' +
+
+            '<div class="cs-card" style="text-align:center;">' +
+              '<p style="font-family:var(--font-mono);font-size:0.7rem;color:var(--color-ink-muted);margin-bottom:0.85rem;">Tienes dudas sobre tu solicitud?</p>' +
+              '<a class="cs-btn" href="https://wa.me/573117269649" target="_blank" rel="noopener"><i class="bi bi-whatsapp"></i> Escribir por WhatsApp</a>' +
+            '</div>';
+        }
+
+        function renderEmpty(title, desc) {
+          mount.innerHTML =
+            '<div class="cs-card">' +
+              '<div class="cs-empty">' +
+                '<i class="bi bi-search cs-empty-icon"></i>' +
+                '<h2 class="cs-empty-title">' + escapeHtml(title) + '</h2>' +
+                '<p class="cs-empty-desc">' + escapeHtml(desc) + '</p>' +
+                '<div class="cs-empty-actions">' +
+                  '<a class="cs-btn" href="' + base + 'formulario-consulta"><i class="bi bi-plus-lg"></i> Agendar consulta</a>' +
+                  '<a class="cs-btn" href="' + base + 'links"><i class="bi bi-link-45deg"></i> Ver links</a>' +
+                '</div>' +
+              '</div>' +
+            '</div>';
+        }
+      })();
+    </script>
+  </body>
+</html>

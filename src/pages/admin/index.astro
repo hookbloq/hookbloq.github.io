@@ -49,21 +49,27 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
       (window as any).__supabaseClient = supabase;
 
       // Cargar stats en paralelo
-      const [pubRes, draftRes, unreadRes, recentRes] = await Promise.all([
+      const [pubRes, draftRes, unreadRes, recentRes, consultRes, recentConsultRes] = await Promise.all([
         supabase.from('articles').select('*', { count: 'exact', head: true }).eq('is_published', true),
         supabase.from('articles').select('*', { count: 'exact', head: true }).eq('is_published', false),
         supabase.from('contact_messages').select('*', { count: 'exact', head: true }).eq('is_read', false),
         supabase.from('contact_messages').select('id, name, email, phone, country, message, is_read, created_at').order('created_at', { ascending: false }).limit(5),
+        supabase.from('consultation_bookings').select('*', { count: 'exact', head: true }).eq('status', 'pending'),
+        supabase.from('consultation_bookings').select('id, name, email, company_name, automation_type, status, country, created_at').order('created_at', { ascending: false }).limit(5),
       ]);
 
       const publishedCount = pubRes.count ?? 0;
       const draftCount = draftRes.count ?? 0;
       const unreadCount = unreadRes.count ?? 0;
       const recentMessages = recentRes.data ?? [];
+      const consultPendingCount = consultRes.count ?? 0;
+      const recentConsultations = recentConsultRes.data ?? [];
 
-      // Actualizar badge del sidebar
+      // Actualizar badges del sidebar
       const updateBadge = (window as any).__updateUnreadBadge;
       if (typeof updateBadge === 'function') updateBadge(unreadCount);
+      const updateConsultBadge = (window as any).__updateConsultBadge;
+      if (typeof updateConsultBadge === 'function') updateConsultBadge(consultPendingCount);
 
       function timeAgo(dateStr: string): string {
         const date = new Date(dateStr);
@@ -100,6 +106,27 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
           </div>`
         : `<div class="card text-center py-6"><p class="text-sm text-ink-muted">No hay mensajes aun.</p></div>`;
 
+      const consultStatusLabels: Record<string, string> = { pending: 'Recibida', read: 'En revision', contacted: 'Contactado' };
+      const consultStatusTag: Record<string, string> = { pending: 'tag tag-accent tag-sm', read: 'tag tag-default tag-sm', contacted: 'tag tag-danger tag-sm' };
+
+      const consultationsHtml = recentConsultations.length > 0
+        ? `<div class="flex flex-col gap-3">
+            ${recentConsultations.map((c: any) => `
+              <a href="${base}admin/consultations/show?id=${c.id}" class="card card-hover" style="padding:1rem;text-decoration:none;color:inherit;display:block">
+                <div class="flex items-center justify-between mb-2">
+                  <span class="font-bold text-sm">${escapeHtml(c.name)}${c.company_name ? ' · <span class="font-mono text-xs text-ink-muted">' + escapeHtml(c.company_name) + '</span>' : ''}</span>
+                  <div class="flex items-center gap-2">
+                    <span class="${consultStatusTag[c.status] || 'tag tag-default tag-sm'}">${consultStatusLabels[c.status] || c.status}</span>
+                    <span class="font-mono text-xs text-ink-muted">${timeAgo(c.created_at)}</span>
+                  </div>
+                </div>
+                <p class="text-sm text-ink-muted">${escapeHtml(truncate(c.automation_type || 'Sin descripcion', 100))}</p>
+                <div class="text-xs font-mono text-ink-muted mt-1">${escapeHtml(c.email)}${c.country ? ' · ' + escapeHtml(c.country) : ''}</div>
+              </a>
+            `).join('')}
+          </div>`
+        : `<div class="card text-center py-6"><p class="text-sm text-ink-muted">No hay consultas aun. Apareceran cuando alguien agende una consulta gratuita desde /links.</p></div>`;
+
       mount.innerHTML = `
         <div class="flex items-center justify-between mb-8">
           <h1 class="font-display font-extrabold" style="font-size:clamp(1.75rem,4vw,2.5rem)">Dashboard</h1>
@@ -121,8 +148,10 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
             </a>
           </div>
           <div class="card card-hover">
-            <div class="stat-value">${publishedCount + draftCount}</div>
-            <div class="stat-label">Total articulos</div>
+            <a href="${base}admin/consultations" style="text-decoration:none;color:inherit;display:block">
+              <div class="stat-value">${consultPendingCount}</div>
+              <div class="stat-label">Consultas pendientes</div>
+            </a>
           </div>
         </div>
 
@@ -145,6 +174,14 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
             </div>
             ${messagesHtml}
           </div>
+        </div>
+
+        <div class="mt-12">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="font-display text-xl font-extrabold">Consultas recientes</h3>
+            ${recentConsultations.length > 0 ? `<a href="${base}admin/consultations" class="btn btn-outline btn-sm">Ver todas <i class="bi bi-arrow-right"></i></a>` : ''}
+          </div>
+          ${consultationsHtml}
         </div>
       `;
     }

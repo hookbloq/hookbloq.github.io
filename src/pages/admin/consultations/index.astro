@@ -1,0 +1,399 @@
+---
+import AdminLayout from '../../../layouts/AdminLayout.astro';
+---
+
+<AdminLayout title="Consultas" active="consultations">
+  <div id="consultations-mount">
+    <div class="flex items-center justify-between mb-8 flex-wrap gap-4">
+      <h1 class="font-display font-extrabold" style="font-size:clamp(1.75rem,4vw,2.5rem)">Consultas</h1>
+      <span class="loading-spinner" id="loadingIndicator"></span>
+    </div>
+    <p class="text-sm text-ink-muted">Cargando consultas...</p>
+  </div>
+
+  <script>
+    import { supabase } from '../../../lib/supabase';
+    import { getLoginUrl } from '../../../lib/auth';
+    import type { ConsultationStatus } from '../../../lib/supabase';
+
+    const _rawBase = import.meta.env.BASE_URL || '/';
+    const base = _rawBase.endsWith('/') ? _rawBase : _rawBase + '/';
+    const mount = document.getElementById('consultations-mount')!;
+    const loadingEl = document.getElementById('loadingIndicator');
+
+    const STATUS_LABELS: Record<ConsultationStatus, string> = {
+      pending: 'Recibida',
+      read: 'En revision',
+      contacted: 'Contactado',
+    };
+
+    const ALL_STATUSES: ConsultationStatus[] = ['pending', 'read', 'contacted'];
+
+    let currentFilter: 'all' | ConsultationStatus = 'all';
+    let currentSearch = '';
+    let currentPage = 1;
+    const PER_PAGE = 15;
+
+    let totalCount = 0, pendingCount = 0, readCount = 0, contactedCount = 0, viewTotal = 0;
+
+    async function init() {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session?.user) {
+        window.location.href = getLoginUrl();
+        return;
+      }
+      (window as any).__supabaseClient = supabase;
+
+      const urlParams = new URLSearchParams(window.location.search);
+      const f = urlParams.get('filter');
+      const s = urlParams.get('search');
+      if (f === 'all' || ALL_STATUSES.includes(f as ConsultationStatus)) currentFilter = f as any;
+      if (s) currentSearch = s;
+
+      await loadCounts();
+      await load();
+    }
+
+    async function loadCounts() {
+      const filters = await Promise.all([
+        supabase.from('consultation_bookings').select('*', { count: 'exact', head: true }),
+        supabase.from('consultation_bookings').select('*', { count: 'exact', head: true }).eq('status', 'pending'),
+        supabase.from('consultation_bookings').select('*', { count: 'exact', head: true }).eq('status', 'read'),
+        supabase.from('consultation_bookings').select('*', { count: 'exact', head: true }).eq('status', 'contacted'),
+      ]);
+      totalCount = filters[0].count ?? 0;
+      pendingCount = filters[1].count ?? 0;
+      readCount = filters[2].count ?? 0;
+      contactedCount = filters[3].count ?? 0;
+
+      const updateBadge = (window as any).__updateConsultBadge;
+      if (typeof updateBadge === 'function') updateBadge(pendingCount);
+    }
+
+    function escapeHtml(s: string): string {
+      return String(s ?? '').replace(/[&<>"']/g, (c) => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[c]!));
+    }
+
+    function truncate(s: string, n: number): string {
+      s = s ?? '';
+      return s.length > n ? s.slice(0, n) + '...' : s;
+    }
+
+    function formatDate(dateStr: string): { date: string; time: string } {
+      const d = new Date(dateStr);
+      return {
+        date: `${d.getDate().toString().padStart(2, '0')}/${(d.getMonth() + 1).toString().padStart(2, '0')}/${d.getFullYear()}`,
+        time: `${d.getHours().toString().padStart(2, '0')}:${d.getMinutes().toString().padStart(2, '0')}`,
+      };
+    }
+
+    function statusTagClass(s: ConsultationStatus): string {
+      if (s === 'pending') return 'tag tag-accent tag-sm';
+      if (s === 'read') return 'tag tag-default tag-sm';
+      return 'tag tag-danger tag-sm';
+    }
+
+    async function load() {
+      const params = new URLSearchParams();
+      if (currentFilter !== 'all') params.set('filter', currentFilter);
+      if (currentSearch) params.set('search', currentSearch);
+      const newUrl = window.location.pathname + (params.toString() ? '?' + params.toString() : '');
+      window.history.replaceState({}, '', newUrl);
+
+      let query = supabase
+        .from('consultation_bookings')
+        .select('id, tracking_id, name, email, phone, country, company_name, automation_type, status, is_spam, cf_country, created_at', { count: 'exact' });
+
+      if (currentFilter !== 'all') query = query.eq('status', currentFilter);
+
+      if (currentSearch) {
+        const s = currentSearch.trim();
+        query = query.or(`name.ilike.%${s}%,email.ilike.%${s}%,company_name.ilike.%${s}%,country.ilike.%${s}%,automation_type.ilike.%${s}%,phone.ilike.%${s}%`);
+      }
+
+      const from = (currentPage - 1) * PER_PAGE;
+      const to = from + PER_PAGE - 1;
+      const { data, error, count } = await query.order('created_at', { ascending: false }).range(from, to);
+
+      if (error) {
+        mount.innerHTML = `<div class="alert alert-error">Error: ${escapeHtml(error.message)}</div>`;
+        return;
+      }
+
+      viewTotal = count ?? 0;
+      const totalPages = Math.max(1, Math.ceil(viewTotal / PER_PAGE));
+      const consultations = data ?? [];
+
+      renderList(consultations, totalPages);
+    }
+
+    function renderList(consultations: any[], totalPages: number) {
+      const filterBtns = `
+        <div class="flex items-center gap-2 mb-6 flex-wrap">
+          <button data-filter="all" class="btn ${currentFilter === 'all' ? 'btn-primary' : 'btn-outline'} btn-sm">Todos</button>
+          <button data-filter="pending" class="btn ${currentFilter === 'pending' ? 'btn-primary' : 'btn-outline'} btn-sm">Recibidas</button>
+          <button data-filter="read" class="btn ${currentFilter === 'read' ? 'btn-primary' : 'btn-outline'} btn-sm">En revision</button>
+          <button data-filter="contacted" class="btn ${currentFilter === 'contacted' ? 'btn-primary' : 'btn-outline'} btn-sm">Contactados</button>
+        </div>`;
+
+      const stats = `
+        <div class="grid-4 mb-6">
+          <div class="card card-hover ${currentFilter === 'all' ? 'bg-accent' : ''}">
+            <div class="stat-value">${totalCount}</div><div class="stat-label">Total</div>
+          </div>
+          <div class="card card-hover ${currentFilter === 'pending' ? 'bg-accent' : ''}">
+            <div class="stat-value">${pendingCount}</div><div class="stat-label">Recibidas</div>
+          </div>
+          <div class="card card-hover ${currentFilter === 'read' ? 'bg-accent' : ''}">
+            <div class="stat-value">${readCount}</div><div class="stat-label">En revision</div>
+          </div>
+          <div class="card card-hover ${currentFilter === 'contacted' ? 'bg-accent' : ''}">
+            <div class="stat-value">${contactedCount}</div><div class="stat-label">Contactados</div>
+          </div>
+        </div>`;
+
+      const searchBar = `
+        <div class="flex items-center justify-between mb-8 flex-wrap gap-4">
+          <h1 class="font-display font-extrabold" style="font-size:clamp(1.75rem,4vw,2.5rem)">Consultas</h1>
+          <form id="searchForm" class="flex items-center gap-2">
+            <input type="hidden" name="filter" value="${currentFilter}" />
+            <input class="form-input" type="search" name="search" value="${escapeHtml(currentSearch)}" placeholder="Buscar nombre, email, empresa..." style="width:280px" />
+            <button type="submit" class="btn btn-outline"><i class="bi bi-search"></i></button>
+            ${currentSearch ? `<button type="button" id="clearSearch" class="btn btn-outline" title="Limpiar"><i class="bi bi-x-lg"></i></button>` : ''}
+          </form>
+        </div>`;
+
+      if (consultations.length === 0) {
+        mount.innerHTML = `${searchBar}${stats}${filterBtns}
+          <div class="card text-center" style="padding:3rem 1.5rem;">
+            <i class="bi bi-inbox" style="font-size:3rem;color:var(--color-ink-muted);display:block;margin-bottom:1rem;"></i>
+            <p class="text-ink-muted mb-2">${currentSearch ? `No se encontraron consultas para "${escapeHtml(currentSearch)}".` : currentFilter !== 'all' ? 'No hay consultas en este filtro.' : 'No hay consultas aun. Apareceran aqui cuando alguien agende una consulta gratuita.'}</p>
+            ${(currentSearch || currentFilter !== 'all') ? `<button id="resetFilters" class="btn btn-outline btn-sm mt-4">Ver todas las consultas</button>` : ''}
+          </div>`;
+        bindSearch();
+        bindFilters();
+        const reset = document.getElementById('resetFilters');
+        if (reset) reset.addEventListener('click', () => { currentFilter = 'all'; currentSearch = ''; currentPage = 1; load(); });
+        return;
+      }
+
+      const rows = consultations.map((c) => {
+        const { date, time } = formatDate(c.created_at);
+        const declaredCountry = (c.country || '').toUpperCase();
+        const ipCountry = (c.cf_country || '').toUpperCase();
+        const countryMismatch = declaredCountry && ipCountry && declaredCountry !== ipCountry;
+        return `
+          <tr ${c.is_spam ? 'style="background:rgba(255,59,0,0.06)"' : ''}>
+            <td style="text-align:center">
+              <input type="checkbox" class="row-check" value="${c.id}" />
+            </td>
+            <td>
+              <div class="font-bold text-sm">
+                ${c.is_spam ? '<i class="bi bi-exclamation-triangle" style="color:var(--color-accent-2)" title="Posible spam"></i> ' : ''}
+                ${escapeHtml(c.name)}
+              </div>
+              <div class="text-xs font-mono text-ink-muted mt-1">${escapeHtml(c.email)}</div>
+              ${c.phone ? `<div class="text-xs font-mono text-ink-muted mt-1"><i class="bi bi-telephone"></i> ${escapeHtml(c.phone)}</div>` : ''}
+              ${c.company_name ? `<div class="text-xs font-mono text-ink-muted mt-1"><i class="bi bi-building"></i> ${escapeHtml(c.company_name)}</div>` : ''}
+            </td>
+            <td>
+              <div class="text-xs">
+                ${c.country ? `<span class="tag tag-default tag-sm" title="Pais declarado en el formulario">${escapeHtml(c.country)}</span>` : '<span class="text-xs text-ink-muted">--</span>'}
+                ${countryMismatch ? ` <i class="bi bi-arrow-left-right" style="color:var(--color-accent-2)" title="Discrepancia: el pais declarado no coincide con la IP"></i> ` : ''}
+                ${ipCountry ? `<span class="tag ${countryMismatch ? 'tag-danger' : 'tag-default'} tag-sm" title="Pais detectado por Cloudflare (IP)">${escapeHtml(ipCountry)}</span>` : ''}
+              </div>
+              ${countryMismatch ? `<div class="text-xs font-mono text-ink-muted mt-1" style="color:var(--color-accent-2)">Pais vs IP no coinciden</div>` : ''}
+            </td>
+            <td><p class="text-sm" style="max-width:320px">${escapeHtml(truncate(c.automation_type, 100))}</p></td>
+            <td><span class="${statusTagClass(c.status)}">${STATUS_LABELS[c.status as ConsultationStatus] || c.status}</span></td>
+            <td class="text-xs font-mono">
+              <div>${date}</div><div class="text-ink-muted">${time}</div>
+            </td>
+            <td>
+              <div class="flex gap-1 flex-wrap">
+                <a href="${base}admin/consultations/show?id=${c.id}" class="btn btn-outline btn-sm">Ver</a>
+                <select class="status-select" data-id="${c.id}" style="font-family:var(--font-mono);font-size:0.65rem;padding:0.3rem;border:2px solid var(--color-border);background:#fff" title="Cambiar estado">
+                  <option value="pending" ${c.status === 'pending' ? 'selected' : ''}>Recibida</option>
+                  <option value="read" ${c.status === 'read' ? 'selected' : ''}>En revision</option>
+                  <option value="contacted" ${c.status === 'contacted' ? 'selected' : ''}>Contactado</option>
+                </select>
+                <button class="btn btn-danger btn-sm" data-action="delete" data-id="${c.id}" data-name="${escapeHtml(c.name)}" title="Eliminar"><i class="bi bi-trash"></i></button>
+              </div>
+            </td>
+          </tr>`;
+      }).join('');
+
+      const bulkBar = `
+        <div class="flex items-center justify-between mb-4 flex-wrap gap-2">
+          <div class="flex items-center gap-2">
+            <label class="form-checkbox font-mono text-sm">
+              <input type="checkbox" id="selectAll" />
+              <span>Seleccionar todos (visibles)</span>
+            </label>
+            <span id="selectedCount" class="tag tag-default tag-sm">0 seleccionados</span>
+          </div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <button id="bulkDelete" class="btn btn-danger btn-sm" disabled>
+              <i class="bi bi-trash"></i> Eliminar seleccionados
+            </button>
+            ${totalCount > 1 ? `<button id="deleteAll" class="btn btn-danger btn-sm" title="Elimina todas las consultas">
+              <i class="bi bi-trash-fill"></i> Eliminar todas (${totalCount})
+            </button>` : ''}
+          </div>
+        </div>`;
+
+      const pagination = totalPages > 1 ? `
+        <div class="flex items-center justify-between mt-6 flex-wrap gap-2">
+          <div class="font-mono text-sm text-ink-muted">
+            Mostrando ${(currentPage - 1) * PER_PAGE + 1}-${Math.min(currentPage * PER_PAGE, viewTotal)} de ${viewTotal}
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="prevPage" class="btn btn-outline btn-sm" ${currentPage === 1 ? 'disabled style="opacity:0.4"' : ''}>
+              <i class="bi bi-chevron-left"></i> Anterior
+            </button>
+            <span class="tag tag-default">Pag. ${currentPage} / ${totalPages}</span>
+            <button id="nextPage" class="btn btn-outline btn-sm" ${currentPage === totalPages ? 'disabled style="opacity:0.4"' : ''}>
+              Siguiente <i class="bi bi-chevron-right"></i>
+            </button>
+          </div>
+        </div>` : '';
+
+      mount.innerHTML = `
+        ${searchBar}${stats}${filterBtns}
+        ${bulkBar}
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:40px"></th>
+                <th>Solicitante</th>
+                <th>Pais</th>
+                <th>Automatizacion</th>
+                <th>Estado</th>
+                <th>Fecha</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody>${rows}</tbody>
+          </table>
+        </div>
+        ${pagination}`;
+
+      bindSearch();
+      bindFilters();
+      bindBulk();
+      bindActions();
+      bindPagination(totalPages);
+    }
+
+    function bindSearch() {
+      const form = document.getElementById('searchForm') as HTMLFormElement | null;
+      form?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        currentSearch = (form.querySelector('[name="search"]') as HTMLInputElement).value.trim();
+        currentPage = 1;
+        load();
+      });
+      const clear = document.getElementById('clearSearch');
+      clear?.addEventListener('click', () => { currentSearch = ''; currentPage = 1; load(); });
+    }
+
+    function bindFilters() {
+      mount.querySelectorAll('[data-filter]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          currentFilter = btn.getAttribute('data-filter') as any;
+          currentPage = 1;
+          load();
+        });
+      });
+    }
+
+    function bindBulk() {
+      const selectAll = document.getElementById('selectAll') as HTMLInputElement | null;
+      const bulkDelete = document.getElementById('bulkDelete') as HTMLButtonElement | null;
+      const deleteAll = document.getElementById('deleteAll') as HTMLButtonElement | null;
+
+      function updateSelected() {
+        const checked = mount.querySelectorAll('.row-check:checked') as NodeListOf<HTMLInputElement>;
+        const count = checked.length;
+        const label = document.getElementById('selectedCount');
+        if (label) label.textContent = `${count} seleccionado${count === 1 ? '' : 's'}`;
+        if (bulkDelete) bulkDelete.disabled = count === 0;
+        const all = mount.querySelectorAll('.row-check').length;
+        if (selectAll) selectAll.checked = all > 0 && count === all;
+      }
+
+      selectAll?.addEventListener('change', () => {
+        mount.querySelectorAll('.row-check').forEach((cb: HTMLInputElement) => { cb.checked = selectAll.checked; });
+        updateSelected();
+      });
+      mount.querySelectorAll('.row-check').forEach((cb) => cb.addEventListener('change', updateSelected));
+
+      bulkDelete?.addEventListener('click', async () => {
+        const checked = Array.from(mount.querySelectorAll('.row-check:checked')) as HTMLInputElement[];
+        const ids = checked.map((cb) => Number(cb.value));
+        if (ids.length === 0) return;
+        if (!confirm(`Eliminar ${ids.length} consulta(s)? Esta accion no se puede deshacer.`)) return;
+        const { error } = await supabase.from('consultation_bookings').delete().in('id', ids);
+        if (error) { alert('Error: ' + error.message); return; }
+        currentPage = 1;
+        await loadCounts();
+        await load();
+      });
+
+      deleteAll?.addEventListener('click', async () => {
+        if (!confirm(`ATENCION: Esto eliminara TODAS las ${totalCount} consultas. Esta accion no se puede deshacer. Continuar?`)) return;
+        const { error } = await supabase.from('consultation_bookings').delete().neq('id', 0);
+        if (error) { alert('Error: ' + error.message); return; }
+        currentPage = 1;
+        await loadCounts();
+        await load();
+      });
+
+      updateSelected();
+    }
+
+    function bindActions() {
+      mount.querySelectorAll('[data-action]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const action = btn.getAttribute('data-action');
+          const id = Number(btn.getAttribute('data-id'));
+          if (action === 'delete') {
+            const name = btn.getAttribute('data-name');
+            if (!confirm(`Eliminar la consulta de ${name}?`)) return;
+            const { error } = await supabase.from('consultation_bookings').delete().eq('id', id);
+            if (error) { alert('Error: ' + error.message); return; }
+          }
+          await loadCounts();
+          await load();
+        });
+      });
+
+      mount.querySelectorAll('.status-select').forEach((sel) => {
+        sel.addEventListener('change', async () => {
+          const id = Number((sel as HTMLSelectElement).getAttribute('data-id'));
+          const newStatus = (sel as HTMLSelectElement).value as ConsultationStatus;
+          const { error } = await supabase.from('consultation_bookings').update({ status: newStatus, is_read: true }).eq('id', id);
+          if (error) { alert('Error: ' + error.message); return; }
+          await loadCounts();
+        });
+      });
+    }
+
+    function bindPagination(totalPages: number) {
+      document.getElementById('prevPage')?.addEventListener('click', () => {
+        if (currentPage > 1) { currentPage--; load(); }
+      });
+      document.getElementById('nextPage')?.addEventListener('click', () => {
+        if (currentPage < totalPages) { currentPage++; load(); }
+      });
+    }
+
+    init().catch((err) => {
+      if (loadingEl) loadingEl.style.display = 'none';
+      mount.innerHTML = `<div class="alert alert-error">Error: ${escapeHtml(err.message)}</div>`;
+    });
+  </script>
+</AdminLayout>

@@ -1,0 +1,196 @@
+---
+import AdminLayout from '../../../layouts/AdminLayout.astro';
+---
+
+<AdminLayout title="Blacklist" active="blacklist">
+  <div id="blacklist-mount">
+    <div class="flex items-center justify-between mb-8 flex-wrap gap-4">
+      <h1 class="font-display font-extrabold" style="font-size:clamp(1.75rem,4vw,2.5rem)">Dominios bloqueados</h1>
+      <a href={`${import.meta.env.BASE_URL || '/'}admin/consultations`} class="btn btn-outline btn-sm">
+        <i class="bi bi-arrow-left"></i> Volver a Consultas
+      </a>
+    </div>
+    <p class="text-sm text-ink-muted">Cargando blacklist...</p>
+  </div>
+
+  <script>
+    import { supabase } from '../../../lib/supabase';
+    import { getLoginUrl } from '../../../lib/auth';
+
+    const _rawBase = import.meta.env.BASE_URL || '/';
+    const base = _rawBase.endsWith('/') ? _rawBase : _rawBase + '/';
+    const mount = document.getElementById('blacklist-mount')!;
+
+    function escapeHtml(s: string): string {
+      return String(s ?? '').replace(/[&<>"']/g, (c) => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[c]!));
+    }
+
+    function formatDate(dateStr: string): string {
+      const d = new Date(dateStr);
+      return `${d.getDate().toString().padStart(2, '0')}/${(d.getMonth() + 1).toString().padStart(2, '0')}/${d.getFullYear()} ${d.getHours().toString().padStart(2, '0')}:${d.getMinutes().toString().padStart(2, '0')}`;
+    }
+
+    function showAlert(msg: string, type: 'success' | 'error' = 'success') {
+      const el = document.getElementById('inlineAlert');
+      if (!el) return;
+      el.innerHTML = `<div class="alert alert-${type}">${escapeHtml(msg)}</div>`;
+      if (type === 'success') setTimeout(() => { el.innerHTML = ''; }, 4000);
+    }
+
+    async function loadDomains() {
+      const { data, error } = await supabase
+        .from('email_blacklist')
+        .select('*')
+        .order('domain', { ascending: true });
+
+      if (error) {
+        mount.innerHTML = `<div class="alert alert-error">Error: ${escapeHtml(error.message)}</div>`;
+        return;
+      }
+
+      const domains = data ?? [];
+
+      const rows = domains.length === 0
+        ? `<tr><td colspan="4" class="text-center py-6 text-sm text-ink-muted">No hay dominios bloqueados.</td></tr>`
+        : domains.map((d) => `
+          <tr>
+            <td>
+              <span class="font-mono font-bold text-sm">${escapeHtml(d.domain)}</span>
+            </td>
+            <td class="text-xs font-mono">${escapeHtml(d.created_by || '--')}</td>
+            <td class="text-xs font-mono">${formatDate(d.created_at)}</td>
+            <td>
+              <button class="btn btn-danger btn-sm" data-action="delete" data-id="${d.id}" data-domain="${escapeHtml(d.domain)}">
+                <i class="bi bi-trash"></i> Eliminar
+              </button>
+            </td>
+          </tr>
+        `).join('');
+
+      mount.innerHTML = `
+        <div class="flex items-center justify-between mb-8 flex-wrap gap-4">
+          <h1 class="font-display font-extrabold" style="font-size:clamp(1.75rem,4vw,2.5rem)">Dominios bloqueados</h1>
+          <a href="${base}admin/consultations" class="btn btn-outline btn-sm">
+            <i class="bi bi-arrow-left"></i> Volver a Consultas
+          </a>
+        </div>
+
+        <div class="card mb-6">
+          <p class="text-sm text-ink-muted mb-4">
+            <i class="bi bi-info-circle"></i>
+            Los dominios aqui listados seran rechazados al enviar el formulario de consulta.
+            El mensaje de error mostrara al usuario: "No aceptamos correos de dominios temporales (@dominio). Usa un email real."
+          </p>
+
+          <div class="flex items-center gap-3 flex-wrap">
+            <div class="form-group" style="flex:1;min-width:280px;margin-bottom:0">
+              <label class="form-label" for="newDomain">Agregar dominio</label>
+              <div class="flex items-center gap-2">
+                <input class="form-input" id="newDomain" name="newDomain" type="text" placeholder="ej: mailinator.com" style="max-width:360px" />
+                <button id="addBtn" class="btn btn-primary btn-sm"><i class="bi bi-plus-lg"></i> Agregar</button>
+              </div>
+              <span class="font-mono text-xs text-ink-muted" style="margin-top:0.3rem;display:block">Solo el dominio, sin arroba. Ej: temp-mail.org</span>
+            </div>
+            <span id="inlineAlert" style="flex-shrink:0;min-width:180px"></span>
+          </div>
+        </div>
+
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Dominio</th>
+                <th>Creado por</th>
+                <th>Fecha</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody>${rows}</tbody>
+          </table>
+        </div>
+
+        ${domains.length > 0 ? `<div class="font-mono text-xs text-ink-muted mt-4">${domains.length} dominio(s) bloqueado(s)</div>` : ''}`;
+
+      bindActions();
+    }
+
+    function bindActions() {
+      document.querySelectorAll('[data-action="delete"]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const id = Number(btn.getAttribute('data-id'));
+          const domain = btn.getAttribute('data-domain');
+          if (!confirm(`Eliminar el dominio "${domain}" de la blacklist? Los correos de este dominio volveran a ser aceptados.`)) return;
+
+          const { error } = await supabase.from('email_blacklist').delete().eq('id', id);
+          if (error) {
+            showAlert('Error: ' + error.message, 'error');
+            return;
+          }
+          showAlert(`Dominio "${domain}" eliminado.`, 'success');
+          loadDomains();
+        });
+      });
+
+      const addBtn = document.getElementById('addBtn');
+      const newDomainInput = document.getElementById('newDomain') as HTMLInputElement;
+      addBtn?.addEventListener('click', async () => {
+        const domain = (newDomainInput.value || '').trim().toLowerCase();
+        if (!domain) {
+          showAlert('Ingresa un dominio valido.', 'error');
+          return;
+        }
+        if (!domain.includes('.')) {
+          showAlert('El dominio debe incluir un punto (ej: mailinator.com).', 'error');
+          return;
+        }
+        if (domain.includes('@')) {
+          showAlert('Ingresa solo el dominio, sin arroba (ej: mailinator.com, no @mailinator.com).', 'error');
+          return;
+        }
+
+        addBtn.disabled = true;
+        addBtn.innerHTML = '<span class="loading-spinner"></span> Agregando...';
+
+        const { error } = await supabase.from('email_blacklist').insert({
+          domain,
+          created_by: 'admin',
+        });
+
+        addBtn.disabled = false;
+        addBtn.innerHTML = '<i class="bi bi-plus-lg"></i> Agregar';
+
+        if (error) {
+          showAlert('Error: ' + error.message, 'error');
+          return;
+        }
+
+        newDomainInput.value = '';
+        showAlert(`Dominio "${domain}" agregado a la blacklist.`, 'success');
+        loadDomains();
+      });
+
+      newDomainInput?.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          addBtn?.click();
+        }
+      });
+    }
+
+    async function init() {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session?.user) {
+        window.location.href = getLoginUrl();
+        return;
+      }
+      (window as any).__supabaseClient = supabase;
+      await loadDomains();
+    }
+
+    init().catch((err) => {
+      mount.innerHTML = `<div class="alert alert-error">Error: ${escapeHtml(err.message)}</div>`;
+    });
+  </script>
+</AdminLayout>

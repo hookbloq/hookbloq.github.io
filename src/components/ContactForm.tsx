@@ -3,6 +3,13 @@ import { supabase, type ContactMessageInput } from '../lib/supabase';
 
 type Status = 'idle' | 'submitting' | 'success' | 'error';
 
+type ErrorType = 'validation' | 'duplicate' | 'rate_limit' | 'blacklist' | 'unknown';
+
+interface ErrorInfo {
+  message: string;
+  type: ErrorType;
+}
+
 export default function ContactForm() {
   const [form, setForm] = useState<ContactMessageInput>({
     name: '',
@@ -12,7 +19,7 @@ export default function ContactForm() {
     message: '',
   });
   const [status, setStatus] = useState<Status>('idle');
-  const [errorMsg, setErrorMsg] = useState<string>('');
+  const [errorInfo, setErrorInfo] = useState<ErrorInfo | null>(null);
 
   function update<K extends keyof ContactMessageInput>(key: K, value: string) {
     setForm((prev) => ({ ...prev, [key]: value }));
@@ -35,33 +42,42 @@ export default function ContactForm() {
     const validationError = validate();
     if (validationError) {
       setStatus('error');
-      setErrorMsg(validationError);
+      setErrorInfo({ message: validationError, type: 'validation' });
       return;
     }
 
     setStatus('submitting');
-    setErrorMsg('');
+    setErrorInfo(null);
 
     try {
-      const { error } = await supabase.from('contact_messages').insert({
-        name: form.name.trim(),
-        email: form.email.trim(),
-        phone: form.phone?.trim() || null,
-        country: form.country?.trim() || null,
-        message: form.message.trim(),
-        is_read: false,
+      const { error } = await supabase.rpc('create_contact_message', {
+        p_name: form.name.trim(),
+        p_email: form.email.trim(),
+        p_country: form.country?.trim() || null,
+        p_phone: form.phone?.trim() || null,
+        p_message: form.message.trim(),
       });
 
-      if (error) throw error;
+      if (error) {
+        const code = (error as any).code as string | undefined;
+        const rawMsg = error.message || '';
+        let type: ErrorType = 'unknown';
+        if (code === 'P0001') type = 'duplicate';
+        else if (code === 'P0002') type = 'rate_limit';
+        else if (code === 'P0003') type = 'blacklist';
+        else if (code === '23502' || code === '23505' || code === '22001') type = 'validation';
+        throw Object.assign(new Error(rawMsg), { type, code });
+      }
 
       setStatus('success');
       setForm({ name: '', email: '', phone: '', country: '', message: '' });
-      // Auto-ocultar el mensaje tras 6 segundos
       setTimeout(() => setStatus('idle'), 6000);
     } catch (err) {
       setStatus('error');
-      const msg = err instanceof Error ? err.message : 'Error desconocido al enviar el mensaje';
-      setErrorMsg(msg);
+      const e = err as Error & { type?: ErrorType; code?: string };
+      const type = e.type ?? 'unknown';
+      const msg = e.message || 'Error desconocido al enviar el mensaje';
+      setErrorInfo({ message: msg, type });
     }
   }
 
@@ -79,9 +95,39 @@ export default function ContactForm() {
         </div>
       )}
 
-      {status === 'error' && (
-        <div className="alert alert-error mb-4" role="alert">
-          {errorMsg || 'Ocurrio un error. Intenta de nuevo.'}
+      {status === 'error' && errorInfo && (
+        <div className="contact-alert" role="alert">
+          <span className="contact-alert-badge">
+            {errorInfo.type === 'duplicate' && <i className="bi bi-clock-history"></i>}
+            {errorInfo.type === 'rate_limit' && <i className="bi bi-shield-exclamation"></i>}
+            {errorInfo.type === 'blacklist' && <i className="bi bi-slash-circle"></i>}
+            {errorInfo.type === 'validation' && <i className="bi bi-exclamation-triangle-fill"></i>}
+            {errorInfo.type === 'unknown' && <i className="bi bi-bug-fill"></i>}
+          </span>
+          <div>
+            <div className="font-display font-extrabold text-sm mb-1" style={{ letterSpacing: '-0.02em' }}>
+              {errorInfo.type === 'duplicate' && 'Mensaje duplicado'}
+              {errorInfo.type === 'rate_limit' && 'Limite diario alcanzado'}
+              {errorInfo.type === 'blacklist' && 'Email no permitido'}
+              {errorInfo.type === 'validation' && 'Revisa el formulario'}
+              {errorInfo.type === 'unknown' && 'Ocurrio un error'}
+            </div>
+            <div className="text-xs text-ink-muted" style={{ lineHeight: '1.45' }}>
+              {errorInfo.message}
+            </div>
+            {errorInfo.type === 'rate_limit' && (
+              <div className="text-xs mt-2" style={{ borderTop: '2px dashed var(--color-border-muted)', paddingTop: '0.5rem' }}>
+                <i className="bi bi-info-circle"></i>{' '}
+                Espera 24 horas o escribenos directamente por WhatsApp.
+              </div>
+            )}
+            {errorInfo.type === 'duplicate' && (
+              <div className="text-xs mt-2" style={{ borderTop: '2px dashed var(--color-border-muted)', paddingTop: '0.5rem' }}>
+                <i className="bi bi-info-circle"></i>{' '}
+                Si necesitas corregir algo, espera 30 minutos.
+              </div>
+            )}
+          </div>
         </div>
       )}
 
@@ -185,6 +231,33 @@ export default function ContactForm() {
           </>
         )}
       </button>
+
+      <style>{`
+        .contact-alert {
+          display: flex;
+          gap: 0.75rem;
+          padding: 0.85rem 1rem;
+          margin-bottom: 1rem;
+          border: 3px solid var(--color-border);
+          background: var(--color-accent-2);
+          color: #fff;
+        }
+        .contact-alert-badge {
+          flex-shrink: 0;
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          width: 2rem;
+          height: 2rem;
+          background: #fff;
+          color: var(--color-accent-2);
+          border: 2px solid #fff;
+          font-size: 1rem;
+        }
+        .contact-alert .text-ink-muted {
+          color: rgba(255,255,255,0.8);
+        }
+      `}</style>
     </form>
   );
 }

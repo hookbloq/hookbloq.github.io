@@ -68,6 +68,13 @@ const configs: SiteConfigMap = await loadSiteConfigs();
           <span class="sb-ico"><i class="bi bi-envelope"></i></span> Mensajes
           <span class="sb-badge" id="unreadBadge" style="display:none">0</span>
         </a>
+        <a href={`${base}admin/consultations`} class={`sb-item ${active.startsWith('consultations') ? 'active' : ''}`}>
+          <span class="sb-ico"><i class="bi bi-calendar-check"></i></span> Consultas
+          <span class="sb-badge" id="consultBadge" style="display:none">0</span>
+        </a>
+        <a href={`${base}admin/consultations/blacklist`} class={`sb-item ${active === 'blacklist' ? 'active' : ''}`} style="padding-left:2.5rem;font-size:0.72rem;opacity:0.8">
+          <span class="sb-ico" style="width:20px;height:20px;font-size:0.75rem"><i class="bi bi-slash-circle"></i></span> Dominios bloqueados
+        </a>
         <a href={`${base}admin/links`} class={`sb-item ${active.startsWith('links') ? 'active' : ''}`}>
           <span class="sb-ico"><i class="bi bi-link-45deg"></i></span> Enlaces
         </a>
@@ -141,6 +148,18 @@ const configs: SiteConfigMap = await loadSiteConfigs();
         // Badge de mensajes no leidos (se rellena via API en dashboard.js)
         window.__updateUnreadBadge = function (count) {
           var badge = document.getElementById('unreadBadge');
+          if (badge) {
+            if (count > 0) {
+              badge.textContent = count > 99 ? '99+' : String(count);
+              badge.style.display = 'inline-flex';
+            } else {
+              badge.style.display = 'none';
+            }
+          }
+        };
+        // Badge de consultas pendientes (Recibidas)
+        window.__updateConsultBadge = function (count) {
+          var badge = document.getElementById('consultBadge');
           if (badge) {
             if (count > 0) {
               badge.textContent = count > 99 ? '99+' : String(count);

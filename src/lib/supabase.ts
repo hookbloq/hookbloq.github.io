@@ -100,3 +100,63 @@ export interface LinkInput {
   sort_order: number;
   is_active: boolean;
 }
+
+// ============================================================
+// Consultas (formulario-consulta)
+// ============================================================
+
+export type ConsultationStatus = 'pending' | 'read' | 'contacted';
+
+export const CONSULTATION_STATUSES: ConsultationStatus[] = ['pending', 'read', 'contacted'];
+
+export const CONSULTATION_STATUS_LABELS: Record<ConsultationStatus, string> = {
+  pending: 'Recibida',
+  read: 'En revision',
+  contacted: 'Te contactamos',
+};
+
+export interface ConsultationBooking {
+  id: number;
+  tracking_id: string;
+  name: string;
+  company_name: string | null;
+  employee_count: string | null;
+  country: string | null;
+  automation_type: string | null;
+  social_media: string | null;
+  current_automation: string | null;
+  referral_source: string | null;
+  urgency: string | null;
+  email: string;
+  phone: string | null;
+  message: string | null;
+  status: ConsultationStatus;
+  admin_notes: string | null;
+  is_read: boolean;
+  is_spam: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface ConsultationBookingInput {
+  name: string;
+  email: string;
+  phone?: string | null;
+  country?: string | null;
+  company_name?: string | null;
+  employee_count?: string | null;
+  automation_type?: string | null;
+  social_media?: string | null;
+  current_automation?: string | null;
+  referral_source?: string | null;
+  urgency?: string | null;
+  message?: string | null;
+}
+
+export interface ConsultationStatusResult {
+  tracking_id: string;
+  name: string;
+  status: ConsultationStatus;
+  created_at: string;
+  updated_at: string;
+}
