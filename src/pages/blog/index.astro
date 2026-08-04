@@ -3,6 +3,7 @@ import PublicLayout from '../../layouts/PublicLayout.astro';
 
 const _rawBase = import.meta.env.BASE_URL || '/';
 const base = _rawBase.endsWith('/') ? _rawBase : _rawBase + '/';
+const consultationUrl = `${base}formulario-consulta/`;
 ---
 
 <PublicLayout title="Blog">
@@ -38,14 +39,14 @@ const base = _rawBase.endsWith('/') ? _rawBase : _rawBase + '/';
     <div class="container">
       <div class="grid-2" style="align-items:end">
         <div data-aos="fade-up">
-          <span class="section-label" style="border-color:var(--color-accent-ink);color:var(--color-accent-ink)">CONTACTO</span>
+          <span class="section-label" style="border-color:var(--color-accent-ink);color:var(--color-accent-ink)">CONSULTA GRATUITA</span>
           <h2 class="font-display font-extrabold leading-tight mt-4" style="font-size:clamp(2.5rem,7vw,5rem);letter-spacing:-0.03em;color:var(--color-accent-ink)">
-            Automatiza tu negocio.
+            Prueba antes de decidir.
           </h2>
         </div>
         <div style="display:flex;justify-content:flex-end" data-aos="fade-up" data-aos-delay="100">
-          <a href={`${base}#contacto`} class="cta-btn">
-            Contactanos <span style="font-size:1.2em">&#8594;</span>
+          <a href={consultationUrl} class="cta-btn">
+            Agenda tu demo gratuita <span style="font-size:1.2em">&#8594;</span>
           </a>
         </div>
       </div>

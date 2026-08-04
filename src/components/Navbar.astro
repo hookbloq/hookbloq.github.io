@@ -28,7 +28,7 @@ const base = import.meta.env.BASE_URL;
         <li><a href={`${base}#contacto`} class="navbar-link">Contacto</a></li>
       </ul>
     </nav>
-    <button class="nav-toggle" id="navToggle" aria-label="Menu">
+    <button class="nav-toggle" id="navToggle" aria-label="Abrir menu" aria-expanded="false" aria-controls="navbarLinks">
       <i class="bi bi-list"></i>
     </button>
   </div>
@@ -47,12 +47,16 @@ const base = import.meta.env.BASE_URL;
       links.classList.add('open');
       overlay.classList.add('open');
       toggle.innerHTML = '<i class="bi bi-x-lg"></i>';
+      toggle.setAttribute('aria-expanded', 'true');
+      toggle.setAttribute('aria-label', 'Cerrar menu');
     }
 
     function close() {
       links.classList.remove('open');
       overlay.classList.remove('open');
       toggle.innerHTML = '<i class="bi bi-list"></i>';
+      toggle.setAttribute('aria-expanded', 'false');
+      toggle.setAttribute('aria-label', 'Abrir menu');
     }
 
     toggle.addEventListener('click', function () {
@@ -67,6 +71,13 @@ const base = import.meta.env.BASE_URL;
 
     links.querySelectorAll('.navbar-link').forEach(function (el) {
       el.addEventListener('click', close);
+    });
+
+    document.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape' && links.classList.contains('open')) {
+        close();
+        toggle.focus();
+      }
     });
   })();
 </script>

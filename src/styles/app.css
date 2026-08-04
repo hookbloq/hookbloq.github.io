@@ -283,13 +283,90 @@ ul { list-style: none; }
 
 /* Hero */
 .hero { border-bottom: 3px solid var(--color-border); overflow: hidden; }
+.hero-copy { min-width: 0; max-width: 64rem; }
 .hero-title { font-size: clamp(2.75rem, 9vw, 6rem); font-weight: 800; line-height: 0.9; letter-spacing: -0.04em; max-width: 56rem; }
 .hero-subtitle { color: var(--color-ink-muted); max-width: 42rem; line-height: 1.65; }
+.hero-actions { position: relative; z-index: 1; }
+.hero-cta-primary { position: relative; }
+.hero-note {
+  display: flex; align-items: center; gap: 0.5rem;
+  max-width: 42rem; color: var(--color-ink-muted);
+  font-family: var(--font-mono); font-size: 0.7rem; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.06em;
+}
+.hero-note::before { content: ''; width: 0.5rem; height: 0.5rem; flex: 0 0 auto; background: var(--color-accent-2); }
+.hero-services-link {
+  display: inline-flex; align-items: center; gap: 0.5rem; margin-bottom: var(--spacing-3xl);
+  color: var(--color-ink); font-family: var(--font-mono); font-size: 0.72rem;
+  font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em;
+  text-decoration: none; border-bottom: 3px solid var(--color-ink);
+}
+.hero-services-link span { transition: transform 0.2s ease; }
+.hero-services-link:hover { color: var(--color-accent-2); border-color: var(--color-accent-2); }
+.hero-services-link:hover span { transform: translateY(0.2rem); }
 .hero-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--spacing-lg); max-width: 48rem; padding-bottom: var(--spacing-2xl); }
 .hero-stat { border-left: 3px solid var(--color-ink); padding-left: 0.75rem; }
 .hero-stat-value { font-family: var(--font-display); font-weight: 800; font-size: clamp(1.5rem, 4vw, 2rem); line-height: 1; }
 .hero-stat-label { font-family: var(--font-mono); font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--color-ink-muted); margin-top: 0.25rem; }
 @media (max-width: 640px) { .hero-stats { grid-template-columns: 1fr 1fr; } }
+
+/* Free consultation offer */
+.offer-section { background: var(--color-surface-2); border-bottom: 3px solid var(--color-border); }
+.offer-header {
+  display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(16rem, 0.75fr);
+  gap: var(--spacing-2xl); align-items: end; margin-bottom: var(--spacing-2xl);
+}
+.offer-header h2 { font-size: clamp(2.25rem, 6vw, 4.75rem); max-width: 46rem; }
+.offer-heading-accent {
+  color: var(--color-accent-2); text-decoration: underline;
+  text-decoration-thickness: 0.12em; text-underline-offset: 0.08em;
+}
+.offer-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--spacing-lg); }
+.offer-card {
+  display: flex; flex-direction: column; min-height: 21rem;
+  border: 3px solid var(--color-border); padding: var(--spacing-xl);
+  box-shadow: var(--shadow-brutal-sm);
+  transition: box-shadow 0.2s ease;
+}
+.offer-card:hover { box-shadow: var(--shadow-brutal); }
+.offer-card-primary { background: var(--color-accent); color: var(--color-accent-ink); }
+.offer-card-secondary { background: var(--color-bg-elevated); }
+.offer-card-top {
+  display: flex; align-items: flex-start; justify-content: space-between; gap: var(--spacing-md);
+  padding-bottom: var(--spacing-md); margin-bottom: var(--spacing-xl);
+  border-bottom: 3px solid currentColor;
+}
+.offer-card-icon { font-size: 2.5rem; line-height: 1; }
+.offer-card-primary .offer-card-icon { color: var(--color-accent-2); }
+.offer-card-secondary .offer-card-icon { color: var(--color-accent-2); }
+.offer-card h3 { font-size: clamp(1.75rem, 4vw, 2.75rem); letter-spacing: -0.04em; margin-bottom: var(--spacing-sm); }
+.offer-card p { max-width: 34rem; color: var(--color-ink-muted); line-height: 1.65; }
+.offer-card-primary p { color: rgba(10,10,10,0.72); }
+.offer-card-note {
+  display: flex; align-items: center; gap: var(--spacing-sm);
+  margin-top: auto; padding-top: var(--spacing-md); border-top: 3px solid currentColor;
+  font-family: var(--font-mono); font-size: 0.72rem; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.05em;
+}
+.offer-card-note i { color: var(--color-accent-2); font-size: 1.1rem; }
+.offer-cta {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--spacing-xl);
+  margin-top: var(--spacing-xl); padding-top: var(--spacing-lg);
+  border-top: 3px solid var(--color-border);
+}
+.offer-cta p { max-width: 28rem; font-family: var(--font-mono); text-transform: uppercase; letter-spacing: 0.04em; }
+@media (max-width: 768px) {
+  .offer-header { grid-template-columns: 1fr; gap: var(--spacing-lg); }
+  .offer-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 480px) {
+  .hero-actions { align-items: stretch; flex-direction: column; }
+  .hero-actions .btn { width: 100%; justify-content: center; }
+  .cta-banner .cta-btn { width: 100% !important; justify-content: center; text-align: center; }
+  .offer-cta { align-items: stretch; flex-direction: column; gap: var(--spacing-md); }
+  .offer-cta .btn { justify-content: center; }
+  .offer-card { min-height: 18rem; padding: var(--spacing-lg); }
+}
 
 /* Marquee */
 .marquee-wrap {
@@ -297,8 +374,10 @@ ul { list-style: none; }
   background: var(--color-bg-inverse); color: var(--color-ink-inverse);
   padding: 1.25rem 0; overflow: hidden;
 }
-.marquee-track { display: flex; width: max-content; animation: marquee 40s linear infinite; }
-.marquee-track:hover { animation-play-state: paused; }
+.marquee-track {
+  display: flex; width: max-content; animation: marquee 32s linear infinite;
+  animation-play-state: running; will-change: transform;
+}
 .marquee-item {
   font-family: var(--font-display); font-weight: 800;
   font-size: clamp(1.5rem, 5vw, 3rem); text-transform: uppercase;
@@ -363,6 +442,7 @@ ul { list-style: none; }
   box-shadow: var(--shadow-brutal); transition: all 0.2s ease;
 }
 .cta-btn:hover { box-shadow: var(--shadow-brutal-lg); transform: translate(-3px, -3px); }
+.cta-btn-featured { background: var(--color-bg-elevated); color: var(--color-ink); }
 
 /* Article content */
 .article-content { max-width: 42rem; margin: 0 auto; }
@@ -404,3 +484,19 @@ ul { list-style: none; }
   border-radius: 0; animation: spin 0.8s linear infinite;
 }
 @keyframes spin { to { transform: rotate(360deg); } }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  [data-aos] { opacity: 1 !important; transform: none !important; }
+  /* El marquee es parte de la identidad del hero: siempre debe moverse */
+  .marquee-track {
+    animation: marquee 32s linear infinite !important;
+    animation-iteration-count: infinite !important;
+    animation-play-state: running !important;
+  }
+}

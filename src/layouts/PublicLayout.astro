@@ -47,7 +47,20 @@ const base = _rawBase.endsWith('/') ? _rawBase : _rawBase + '/';
 
     <script is:inline src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
     <script is:inline>
-      AOS.init({ duration: 800, offset: 120, once: true, easing: 'ease-out-cubic' });
+      const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const animatedElements = document.querySelectorAll('[data-aos]');
+
+      if (window.AOS) {
+        AOS.init({
+          duration: reduceMotion ? 0 : 800,
+          offset: reduceMotion ? 0 : 120,
+          once: true,
+          easing: 'ease-out-cubic',
+          disable: reduceMotion,
+        });
+      } else {
+        animatedElements.forEach((element) => element.removeAttribute('data-aos'));
+      }
     </script>
   </body>
 </html>

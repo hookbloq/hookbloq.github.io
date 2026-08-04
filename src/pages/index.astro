@@ -1,6 +1,7 @@
 ---
 import PublicLayout from '../layouts/PublicLayout.astro';
 import ContactForm from '../components/ContactForm.tsx';
+import WorkflowDemo from '../components/WorkflowDemo.astro';
 import { supabase, type Article } from '../lib/supabase';
 import { cleanWhatsAppNumber, loadSiteConfigs } from '../lib/site-config';
 
@@ -37,42 +38,56 @@ const base = _rawBase.endsWith('/') ? _rawBase : _rawBase + '/';
 // Necesitamos los configs para el CTA (los carga PublicLayout pero aquí también)
 const configs = await loadSiteConfigs();
 const whatsappClean = cleanWhatsAppNumber(configs.whatsapp ?? '');
+const consultationUrl = `${base}formulario-consulta/`;
 ---
 
 <PublicLayout title="Inicio">
   <!-- HERO -->
   <section class="hero grid-bg">
     <div class="container py-12">
-      <div data-aos="fade-up">
-        <div class="flex flex-wrap items-center gap-3 mb-8">
-          <span class="tag tag-accent">Automatizacion IA</span>
-          <span class="flex items-center gap-2 text-xs font-mono text-uppercase tracking-wide text-ink-muted">
-            <span style="display:inline-block;width:6px;height:6px;background:var(--color-accent-2)"></span>
-            Colombia · Venezuela
-          </span>
+      <div class="hero-copy">
+        <div data-aos="fade-up">
+          <div class="flex flex-wrap items-center gap-3 mb-8">
+            <span class="tag tag-accent">Demo + evaluacion gratis</span>
+            <span class="tag tag-outline">Automatizacion IA</span>
+            <span class="flex items-center gap-2 text-xs font-mono text-uppercase tracking-wide text-ink-muted">
+              <span style="display:inline-block;width:6px;height:6px;background:var(--color-accent-2)"></span>
+              Colombia · Venezuela
+            </span>
+          </div>
+        </div>
+
+        <h1 class="font-display hero-title mb-6" data-aos="fade-up" data-aos-delay="100">
+          {configs.hero_title}
+        </h1>
+
+        <p class="text-lg hero-subtitle mb-12" data-aos="fade-up" data-aos-delay="200">
+          {configs.hero_subtitle}
+        </p>
+
+        <div class="hero-actions flex flex-wrap items-center gap-4 mb-4" data-aos="fade-up" data-aos-delay="300">
+          <a href={consultationUrl} class="btn btn-primary btn-lg hero-cta-primary">Agenda tu demo gratuita <span style="font-size:1.1em">&#8594;</span></a>
+          <a href="#oportunidades" class="btn btn-outline btn-lg">Conoce como funciona</a>
+        </div>
+
+        <p class="hero-note mb-4" data-aos="fade-up" data-aos-delay="350">
+          Sin costo. Sin compromiso. Primero lo probamos, luego decides.
+        </p>
+
+        <a href="#servicios" class="hero-services-link" data-aos="fade-up" data-aos-delay="375">
+          O explora nuestros servicios <span>&#8595;</span>
+        </a>
+
+        <div class="hero-stats" data-aos="fade-up" data-aos-delay="400">
+          <div class="hero-stat"><div class="hero-stat-value">24/7</div><div class="hero-stat-label">Disponible</div></div>
+          <div class="hero-stat"><div class="hero-stat-value">3s</div><div class="hero-stat-label">Respuesta</div></div>
+          <div class="hero-stat"><div class="hero-stat-value">CO/VE</div><div class="hero-stat-label">Paises</div></div>
+          <div class="hero-stat"><div class="hero-stat-value">100%</div><div class="hero-stat-label">Soporte</div></div>
         </div>
       </div>
-
-      <h1 class="font-display hero-title mb-6" data-aos="fade-up" data-aos-delay="100">
-        {configs.hero_title}
-      </h1>
-
-      <p class="text-lg hero-subtitle mb-12" data-aos="fade-up" data-aos-delay="200">
-        {configs.hero_subtitle}
-      </p>
-
-      <div class="flex flex-wrap items-center gap-4 mb-16" data-aos="fade-up" data-aos-delay="300">
-        <a href="#contacto" class="btn btn-primary btn-lg">Quiero automatizar <span style="font-size:1.1em">&#8594;</span></a>
-        <a href="#servicios" class="btn btn-outline btn-lg">Ver servicios</a>
-      </div>
-
-      <div class="hero-stats" data-aos="fade-up" data-aos-delay="400">
-        <div class="hero-stat"><div class="hero-stat-value">24/7</div><div class="hero-stat-label">Disponible</div></div>
-        <div class="hero-stat"><div class="hero-stat-value">3s</div><div class="hero-stat-label">Respuesta</div></div>
-        <div class="hero-stat"><div class="hero-stat-value">CO/VE</div><div class="hero-stat-label">Paises</div></div>
-        <div class="hero-stat"><div class="hero-stat-value">100%</div><div class="hero-stat-label">Soporte</div></div>
-      </div>
     </div>
+
+    <WorkflowDemo />
 
     <div class="marquee-wrap">
       <div class="marquee-track">
@@ -88,6 +103,48 @@ const whatsappClean = cleanWhatsAppNumber(configs.whatsapp ?? '');
         <span class="marquee-item">Instagram <span style="color:var(--color-accent)">&#9670;</span></span>
         <span class="marquee-item">WhatsApp <span style="color:var(--color-accent)">&#9670;</span></span>
         <span class="marquee-item">Automatizacion <span style="color:var(--color-accent)">&#9670;</span></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONSULTA GRATUITA -->
+  <section class="section offer-section" id="oportunidades">
+    <div class="container">
+      <div class="offer-header" data-aos="fade-up">
+        <div>
+          <span class="section-label mb-6">SIN COMPROMISO</span>
+          <h2 class="font-display font-extrabold leading-tight">Antes de invertir, <span class="offer-heading-accent">pruebalo.</span></h2>
+        </div>
+        <p class="text-lg text-ink-muted">
+          Conocemos tu caso, ponemos una idea sobre la mesa y te ayudamos a decidir si automatizar tiene sentido para tu negocio.
+        </p>
+      </div>
+
+      <div class="offer-grid">
+        <article class="offer-card offer-card-primary" data-aos="fade-up" data-aos-delay="100">
+          <div class="offer-card-top">
+            <span class="font-mono text-xs text-uppercase tracking-wide">01 / Demo</span>
+            <i class="bi bi-play-circle-fill offer-card-icon" aria-hidden="true"></i>
+          </div>
+          <h3 class="font-display font-extrabold">Demo gratuita</h3>
+          <p>Simulamos como podria funcionar un proceso automatizado para tu empresa, sin que tengas que comprometerte a contratarlo.</p>
+          <span class="offer-card-note"><i class="bi bi-check2" aria-hidden="true"></i> Sin costo y sin compromiso</span>
+        </article>
+
+        <article class="offer-card offer-card-secondary" data-aos="fade-up" data-aos-delay="200">
+          <div class="offer-card-top">
+            <span class="font-mono text-xs text-uppercase tracking-wide">02 / Diagnostico</span>
+            <i class="bi bi-search offer-card-icon" aria-hidden="true"></i>
+          </div>
+          <h3 class="font-display font-extrabold">Evaluacion gratuita</h3>
+          <p>Revisamos tu empresa y detectamos si algun proceso realmente se beneficia de la automatizacion que necesitas.</p>
+          <span class="offer-card-note"><i class="bi bi-check2" aria-hidden="true"></i> Diagnostico antes de decidir</span>
+        </article>
+      </div>
+
+      <div class="offer-cta" data-aos="fade-up" data-aos-delay="300">
+        <p class="text-sm text-ink-muted">Elige el punto de partida y conversemos sobre tu caso.</p>
+        <a href={consultationUrl} class="btn btn-primary btn-lg">Agendar consulta gratuita <span style="font-size:1.1em">&#8594;</span></a>
       </div>
     </div>
   </section>
@@ -358,25 +415,28 @@ const whatsappClean = cleanWhatsAppNumber(configs.whatsapp ?? '');
   )}
 
   <!-- CONTACTO -->
-  <section class="cta-banner" id="form-contacto">
+  <section class="cta-banner" id="contacto">
     <div class="container">
       <div class="grid-2" style="align-items:start">
         <div data-aos="fade-up">
           <span class="section-label" style="border-color:var(--color-accent-ink);color:var(--color-accent-ink)">06 CONTACTO</span>
           <h2 class="font-display font-extrabold leading-tight mt-4" style="font-size:clamp(2.5rem,7vw,5rem);letter-spacing:-0.03em;color:var(--color-accent-ink)">
-            Hablemos de tu proyecto.
+            Prueba antes de decidir.
           </h2>
           <p class="text-lg mt-4 max-w-2xl" style="color:var(--color-accent-ink);opacity:0.8">
-            Cuentanos sobre tu negocio y te ayudamos a encontrar la automatizacion perfecta.
+            Agenda una demo gratuita o evaluamos tu empresa para encontrar el siguiente paso correcto.
           </p>
           <div class="flex flex-col gap-3 mt-8">
-            <a href={`https://wa.me/${whatsappClean}`} target="_blank" class="cta-btn" style="width:fit-content">
+            <a href={consultationUrl} class="cta-btn cta-btn-featured" style="width:fit-content">
+              <i class="bi bi-lightning-charge-fill" style="font-size:1.2em"></i> Agendar demo o evaluacion gratuita
+            </a>
+            <a href={`https://wa.me/${whatsappClean}`} target="_blank" rel="noopener noreferrer" class="cta-btn" style="width:fit-content">
               <i class="bi bi-whatsapp" style="font-size:1.2em"></i> Escribenos por WhatsApp
             </a>
             <a href={`mailto:${configs.email}`} class="cta-btn" style="width:fit-content">
               <i class="bi bi-envelope-fill" style="font-size:1.2em"></i> Mandanos un correo
             </a>
-            <a href={configs.instagram} target="_blank" class="cta-btn" style="width:fit-content">
+            <a href={configs.instagram} target="_blank" rel="noopener noreferrer" class="cta-btn" style="width:fit-content">
               <i class="bi bi-instagram" style="font-size:1.2em"></i> Siguenos en Instagram
             </a>
           </div>

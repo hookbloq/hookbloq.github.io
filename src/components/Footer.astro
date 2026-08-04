@@ -14,7 +14,7 @@ const today = new Date().toISOString().slice(0, 10);
 const whatsappClean = cleanWhatsAppNumber(configs.whatsapp ?? '');
 ---
 
-<footer class="footer" id="contacto">
+<footer class="footer">
   <div class="footer-grid">
     <div style="display:flex;flex-direction:column;gap:var(--spacing-md)">
       <div class="flex items-center gap-2">
@@ -28,8 +28,8 @@ const whatsappClean = cleanWhatsAppNumber(configs.whatsapp ?? '');
       <p class="text-sm opacity-70 max-w-sm">{configs.footer_text}</p>
       <div class="flex flex-col gap-2 text-sm">
         <a href={`mailto:${configs.email}`} class="flex items-center gap-2"><i class="bi bi-envelope-fill"></i> {configs.email}</a>
-        <a href={`https://wa.me/${whatsappClean}`} target="_blank" class="flex items-center gap-2"><i class="bi bi-whatsapp"></i> {configs.whatsapp}</a>
-        <a href={configs.instagram} target="_blank" class="flex items-center gap-2"><i class="bi bi-instagram"></i> Instagram</a>
+        <a href={`https://wa.me/${whatsappClean}`} target="_blank" rel="noopener noreferrer" class="flex items-center gap-2"><i class="bi bi-whatsapp"></i> {configs.whatsapp}</a>
+        <a href={configs.instagram} target="_blank" rel="noopener noreferrer" class="flex items-center gap-2"><i class="bi bi-instagram"></i> Instagram</a>
       </div>
     </div>
     <div>
