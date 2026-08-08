@@ -210,7 +210,7 @@ export default function ConsultationForm() {
             )}
             {errorInfo.type === 'blacklist' && (
               <a
-                href="https://wa.me/573117269649"
+                href="https://wa.me/573243489277"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="consultation-alert-cta"

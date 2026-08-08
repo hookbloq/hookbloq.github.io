@@ -118,7 +118,7 @@ FOOTER_BRAND: HookBloq · CO · VE
 # DATOS DE CONTACTO (modificar segun necesidad)
 # ============================================================
 EMAIL: hookbloq@gmail.com
-WHATSAPP: +57 311 726 9649
+WHATSAPP: +57 324 3489277
 INSTAGRAM: https://instagram.com/hookbloq
 SITIO_WEB: https://hookbloq.github.io
-WHATSAPP_LINK: https://wa.me/573117269649
+WHATSAPP_LINK: https://wa.me/573243489277
