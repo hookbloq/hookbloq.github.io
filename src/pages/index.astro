@@ -44,6 +44,9 @@ const consultationUrl = `${base}formulario-consulta/`;
 <PublicLayout title="Inicio">
   <!-- HERO -->
   <section class="hero grid-bg">
+    <span class="hero-deco hero-deco--square-fill" style="top:20%;right:6%" aria-hidden="true"></span>
+    <span class="hero-deco hero-deco--cross" style="top:42%;right:16%" aria-hidden="true">+</span>
+    <span class="hero-deco hero-deco--square" style="bottom:24%;right:4%" aria-hidden="true"></span>
     <div class="container py-12">
       <div class="hero-copy">
         <div data-aos="fade-up">
@@ -60,13 +63,14 @@ const consultationUrl = `${base}formulario-consulta/`;
         <h1 class="font-display hero-title mb-6" data-aos="fade-up" data-aos-delay="100">
           {configs.hero_title}
         </h1>
+        <div class="hero-title-marker mb-6" data-aos="fade-up" data-aos-delay="150" aria-hidden="true"></div>
 
         <p class="text-lg hero-subtitle mb-12" data-aos="fade-up" data-aos-delay="200">
           {configs.hero_subtitle}
         </p>
 
         <div class="hero-actions flex flex-wrap items-center gap-4 mb-4" data-aos="fade-up" data-aos-delay="300">
-          <a href={consultationUrl} class="btn btn-primary btn-lg hero-cta-primary">Agenda tu demo gratuita <span style="font-size:1.1em">&#8594;</span></a>
+          <a href={consultationUrl} class="btn btn-primary btn-lg hero-cta-primary">Agenda tu demo gratuita <span class="btn-arrow">&#8594;</span></a>
           <a href="#oportunidades" class="btn btn-outline btn-lg">Conoce como funciona</a>
         </div>
 
@@ -122,6 +126,7 @@ const consultationUrl = `${base}formulario-consulta/`;
 
       <div class="offer-grid">
         <article class="offer-card offer-card-primary" data-aos="fade-up" data-aos-delay="100">
+          <span class="sticker"><i class="bi bi-lightning-charge-fill" aria-hidden="true"></i> 100% Gratis</span>
           <div class="offer-card-top">
             <span class="font-mono text-xs text-uppercase tracking-wide">01 / Demo</span>
             <i class="bi bi-play-circle-fill offer-card-icon" aria-hidden="true"></i>
@@ -132,6 +137,7 @@ const consultationUrl = `${base}formulario-consulta/`;
         </article>
 
         <article class="offer-card offer-card-secondary" data-aos="fade-up" data-aos-delay="200">
+          <span class="sticker sticker-accent">Sin costo</span>
           <div class="offer-card-top">
             <span class="font-mono text-xs text-uppercase tracking-wide">02 / Diagnostico</span>
             <i class="bi bi-search offer-card-icon" aria-hidden="true"></i>
@@ -144,7 +150,7 @@ const consultationUrl = `${base}formulario-consulta/`;
 
       <div class="offer-cta" data-aos="fade-up" data-aos-delay="300">
         <p class="text-sm text-ink-muted">Elige el punto de partida y conversemos sobre tu caso.</p>
-        <a href={consultationUrl} class="btn btn-primary btn-lg">Agendar consulta gratuita <span style="font-size:1.1em">&#8594;</span></a>
+        <a href={consultationUrl} class="btn btn-primary btn-lg">Agendar consulta gratuita <span class="btn-arrow">&#8594;</span></a>
       </div>
     </div>
   </section>
@@ -152,13 +158,16 @@ const consultationUrl = `${base}formulario-consulta/`;
   <!-- SERVICIOS -->
   <section class="section" id="servicios">
     <div class="container">
-      <span class="section-label mb-6" data-aos="fade-up">01 SERVICIOS</span>
-      <h2 class="font-display font-extrabold leading-tight mb-12" style="font-size:clamp(2rem,5vw,4rem)" data-aos="fade-up" data-aos-delay="100">Automatizamos tu negocio con IA.</h2>
+      <div class="section-heading" data-ghost="01">
+        <span class="section-label mb-6" data-aos="fade-up">01 SERVICIOS</span>
+        <h2 class="font-display font-extrabold leading-tight mb-12" style="font-size:clamp(2rem,5vw,4rem)" data-aos="fade-up" data-aos-delay="100">Automatizamos tu negocio con IA.</h2>
+      </div>
 
       <div class="grid-2">
-        <div class="card card-hover" data-aos="fade-up" data-aos-delay="0">
+        <div class="card card-hover card-num-indexed" data-aos="fade-up" data-aos-delay="0">
+          <span class="card-num" aria-hidden="true">01</span>
           <div class="flex items-center gap-3 mb-4">
-            <i class="bi bi-instagram" style="font-size:1.75rem;"></i>
+            <span class="icon-box"><i class="bi bi-instagram" aria-hidden="true"></i></span>
             <h3 class="font-display text-xl font-extrabold">Bots para Instagram</h3>
           </div>
           <p class="text-sm text-ink-muted leading-relaxed mb-4">Responde automaticamente a tus clientes por DM. Agenda citas, responde preguntas frecuentes y captura leads 24/7 sin que tengas que estar pegado al telefono.</p>
@@ -169,9 +178,10 @@ const consultationUrl = `${base}formulario-consulta/`;
           </div>
         </div>
 
-        <div class="card card-hover" data-aos="fade-up" data-aos-delay="100">
+        <div class="card card-hover card-num-indexed" data-aos="fade-up" data-aos-delay="100">
+          <span class="card-num" aria-hidden="true">02</span>
           <div class="flex items-center gap-3 mb-4">
-            <i class="bi bi-whatsapp" style="font-size:1.75rem;"></i>
+            <span class="icon-box"><i class="bi bi-whatsapp" aria-hidden="true"></i></span>
             <h3 class="font-display text-xl font-extrabold">Bots para WhatsApp</h3>
           </div>
           <p class="text-sm text-ink-muted leading-relaxed mb-4">Automatiza la atencion al cliente en WhatsApp. El bot responde, agenda, confirma y hace seguimiento a tus clientes sin intervencion humana.</p>
@@ -182,9 +192,10 @@ const consultationUrl = `${base}formulario-consulta/`;
           </div>
         </div>
 
-        <div class="card card-hover" data-aos="fade-up" data-aos-delay="200">
+        <div class="card card-hover card-num-indexed" data-aos="fade-up" data-aos-delay="200">
+          <span class="card-num" aria-hidden="true">03</span>
           <div class="flex items-center gap-3 mb-4">
-            <i class="bi bi-diagram-3" style="font-size:1.75rem;"></i>
+            <span class="icon-box"><i class="bi bi-diagram-3" aria-hidden="true"></i></span>
             <h3 class="font-display text-xl font-extrabold">Flujos con n8n</h3>
           </div>
           <p class="text-sm text-ink-muted leading-relaxed mb-4">Disenamos flujos de trabajo automatizados con n8n y webhooks. Conectamos tus apps, bases de datos y APIs para que todo funcione solo.</p>
@@ -195,9 +206,10 @@ const consultationUrl = `${base}formulario-consulta/`;
           </div>
         </div>
 
-        <div class="card card-hover" data-aos="fade-up" data-aos-delay="300">
+        <div class="card card-hover card-num-indexed" data-aos="fade-up" data-aos-delay="300">
+          <span class="card-num" aria-hidden="true">04</span>
           <div class="flex items-center gap-3 mb-4">
-            <i class="bi bi-headset" style="font-size:1.75rem;"></i>
+            <span class="icon-box"><i class="bi bi-headset" aria-hidden="true"></i></span>
             <h3 class="font-display text-xl font-extrabold">Soporte Tecnico</h3>
           </div>
           <p class="text-sm text-ink-muted leading-relaxed mb-4">Nos encargamos de todo: instalacion, configuracion y mantenimiento. Tu solo disfruta los resultados mientras nosotros nos ocupamos de la tecnologia.</p>
@@ -214,8 +226,10 @@ const consultationUrl = `${base}formulario-consulta/`;
   <!-- PROCESO -->
   <section class="section bg-surface-2" id="proceso">
     <div class="container" style="max-width:56rem">
-      <span class="section-label mb-6" data-aos="fade-up">02 PROCESO</span>
-      <h2 class="font-display font-extrabold leading-tight mb-12" style="font-size:clamp(2rem,5vw,3.5rem)" data-aos="fade-up" data-aos-delay="100">Como trabajamos.</h2>
+      <div class="section-heading" data-ghost="02">
+        <span class="section-label mb-6" data-aos="fade-up">02 PROCESO</span>
+        <h2 class="font-display font-extrabold leading-tight mb-12" style="font-size:clamp(2rem,5vw,3.5rem)" data-aos="fade-up" data-aos-delay="100">Como trabajamos.</h2>
+      </div>
 
       <div class="timeline">
         <div class="timeline-item" data-aos="fade-up" data-aos-delay="0">
@@ -279,8 +293,10 @@ const consultationUrl = `${base}formulario-consulta/`;
   <!-- CASO DE EXITO -->
   <section class="section">
     <div class="container">
-      <span class="section-label mb-6" data-aos="fade-up">03 CASO DE EXITO</span>
-      <h2 class="font-display font-extrabold leading-tight mb-12" style="font-size:clamp(2rem,5vw,4rem)" data-aos="fade-up" data-aos-delay="100">Resultados reales.</h2>
+      <div class="section-heading" data-ghost="03">
+        <span class="section-label mb-6" data-aos="fade-up">03 CASO DE EXITO</span>
+        <h2 class="font-display font-extrabold leading-tight mb-12" style="font-size:clamp(2rem,5vw,4rem)" data-aos="fade-up" data-aos-delay="100">Resultados reales.</h2>
+      </div>
 
       <div class="grid-2">
         <div class="project-card" data-aos="fade-up" data-aos-delay="0">
@@ -325,8 +341,10 @@ const consultationUrl = `${base}formulario-consulta/`;
   <!-- TECNOLOGIAS -->
   <section class="section bg-inverse" id="tecnologias">
     <div class="container">
-      <span class="section-label section-label-inverse mb-6" data-aos="fade-up">04 TECNOLOGIAS</span>
-      <h2 class="font-display font-extrabold leading-tight mb-12" style="font-size:clamp(2rem,5vw,3.5rem)" data-aos="fade-up" data-aos-delay="100">Las herramientas que usamos.</h2>
+      <div class="section-heading section-heading--inverse" data-ghost="04">
+        <span class="section-label section-label-inverse mb-6" data-aos="fade-up">04 TECNOLOGIAS</span>
+        <h2 class="font-display font-extrabold leading-tight mb-12" style="font-size:clamp(2rem,5vw,3.5rem)" data-aos="fade-up" data-aos-delay="100">Las herramientas que usamos.</h2>
+      </div>
 
       <div class="grid-3" data-aos="fade-up" data-aos-delay="200">
         <div class="skill-card bg-inverse" style="border-color:var(--color-ink-inverse)">
@@ -384,29 +402,34 @@ const consultationUrl = `${base}formulario-consulta/`;
             <span class="section-label mb-4" data-aos="fade-up">05 BLOG</span>
             <h2 class="font-display font-extrabold leading-tight" style="font-size:clamp(2rem,5vw,3.5rem)" data-aos="fade-up" data-aos-delay="100">Articulos sobre IA y automatizacion.</h2>
           </div>
-          <a href={`${base}blog`} class="btn btn-outline btn-md" data-aos="fade-up" data-aos-delay="200">Ver todos <span style="font-size:1.2em">&#8594;</span></a>
+          <a href={`${base}blog`} class="btn btn-outline btn-md" data-aos="fade-up" data-aos-delay="200">Ver todos <span class="btn-arrow">&#8594;</span></a>
         </div>
 
         <div class="grid-3">
           {latestArticles.map((article, index) => (
             <a href={`${base}blog/${article.slug}`} class="card card-hover" style="text-decoration:none;color:inherit;display:flex;flex-direction:column;" data-aos="fade-up" data-aos-delay={index * 100}>
               {article.featured_image ? (
-                <div style="aspect-ratio:16/10;border-bottom:3px solid var(--color-border);overflow:hidden;margin:-1.5rem -1.5rem 1rem -1.5rem;">
-                  <img src={article.featured_image} alt={article.title} style="width:100%;height:100%;object-fit:cover;" />
+                <div class="card-cover">
+                  <img src={article.featured_image} alt={article.title} loading="lazy" />
                 </div>
-              ) : null}
+              ) : (
+                <div class="card-cover card-cover-empty">
+                  <span class="card-cover-letter-sm" aria-hidden="true">HB</span>
+                </div>
+              )}
               <div class="flex items-center gap-2 mb-2 text-xs font-mono text-uppercase tracking-wide text-ink-muted">
                 <span>{formatDate(article.published_at)}</span>
               </div>
               <h3 class="font-display text-lg font-extrabold leading-tight mb-2 line-clamp-2">{article.title}</h3>
               <p class="text-sm text-ink-muted line-clamp-2 mb-3">{excerptFallback(article)}</p>
               {tagsArray(article.tags).length > 0 && (
-                <div class="flex flex-wrap gap-1 mt-auto">
+                <div class="flex flex-wrap gap-1">
                   {tagsArray(article.tags).slice(0, 3).map((tag) => (
                     <span class="tag tag-default tag-sm">{tag}</span>
                   ))}
                 </div>
               )}
+              <span class="card-readmore">Leer mas <span class="btn-arrow">&#8594;</span></span>
             </a>
           ))}
         </div>

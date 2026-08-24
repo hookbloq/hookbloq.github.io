@@ -69,6 +69,7 @@ const updatedTs = article.updated_at;
 ---
 
 <PublicLayout title={article.title} description={article.excerpt ?? undefined}>
+  <div class="read-progress" aria-hidden="true"><div class="read-progress-bar" id="readProgressBar"></div></div>
   <article>
     <header class="hero grid-bg">
       <div class="container py-12">
@@ -95,6 +96,7 @@ const updatedTs = article.updated_at;
       </div>
     )}
 
+
     <div class="section">
       <div class="article-content" id="article-content" style="max-width:42rem;margin:0 auto;padding:0 var(--spacing-xl);" data-article-id={article.id} data-updated-ts={updatedTs} set:html={article.content} />
     </div>
@@ -112,7 +114,8 @@ const updatedTs = article.updated_at;
                   <span>{formatDate(rel.published_at)}</span>
                 </div>
                 <h3 class="font-display text-lg font-extrabold leading-tight mb-2 line-clamp-2">{rel.title}</h3>
-                <p class="text-sm text-ink-muted line-clamp-2">{excerptFallback(rel)}</p>
+                <p class="text-sm text-ink-muted line-clamp-2 mb-3">{excerptFallback(rel)}</p>
+                <span class="card-readmore">Leer mas <span class="btn-arrow">&#8594;</span></span>
               </a>
             ))}
           </div>
@@ -131,7 +134,7 @@ const updatedTs = article.updated_at;
           </div>
           <div style="display:flex;justify-content:flex-end" data-aos="fade-up" data-aos-delay="100">
             <a href={consultationUrl} class="cta-btn">
-              Agenda tu demo gratuita <span style="font-size:1.2em">&#8594;</span>
+              Agenda tu demo gratuita <span class="btn-arrow">&#8594;</span>
             </a>
           </div>
         </div>
@@ -140,6 +143,20 @@ const updatedTs = article.updated_at;
   </article>
 
   <script>
+    // Barra de progreso de lectura
+    const progressBar = document.getElementById('readProgressBar');
+    if (progressBar) {
+      const updateProgress = () => {
+        const doc = document.documentElement;
+        const total = doc.scrollHeight - doc.clientHeight;
+        const progress = total > 0 ? Math.min(window.scrollY / total, 1) : 0;
+        progressBar.style.transform = `scaleX(${progress})`;
+      };
+      window.addEventListener('scroll', updateProgress, { passive: true });
+      window.addEventListener('resize', updateProgress);
+      updateProgress();
+    }
+
     // Revalidacion client-side: si el articulo fue editado en Supabase
     // despues del ultimo build, refresca el contenido sin rebuild.
     (async function () {

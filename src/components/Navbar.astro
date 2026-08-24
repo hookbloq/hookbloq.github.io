@@ -6,7 +6,8 @@ export interface Props {
 }
 
 const { configs } = Astro.props;
-const base = import.meta.env.BASE_URL;
+const _rawBase = import.meta.env.BASE_URL || '/';
+const base = _rawBase.endsWith('/') ? _rawBase : _rawBase + '/';
 ---
 
 <header class="navbar">
@@ -19,7 +20,7 @@ const base = import.meta.env.BASE_URL;
       </svg>
       <span>HookBloq</span>
     </a>
-    <nav>
+    <nav class="flex items-center">
       <ul class="navbar-links" id="navbarLinks">
         <li><a href={`${base}#servicios`} class="navbar-link">Servicios</a></li>
         <li><a href={`${base}#proceso`} class="navbar-link">Proceso</a></li>
@@ -27,6 +28,7 @@ const base = import.meta.env.BASE_URL;
         <li><a href={`${base}blog`} class="navbar-link">Blog</a></li>
         <li><a href={`${base}#contacto`} class="navbar-link">Contacto</a></li>
       </ul>
+      <a href={`${base}formulario-consulta/`} class="btn btn-primary btn-sm navbar-cta">Agenda demo <span class="btn-arrow">&#8594;</span></a>
     </nav>
     <button class="nav-toggle" id="navToggle" aria-label="Abrir menu" aria-expanded="false" aria-controls="navbarLinks">
       <i class="bi bi-list"></i>
