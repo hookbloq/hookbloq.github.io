@@ -22,6 +22,8 @@ const base = _rawBase.endsWith('/') ? _rawBase : _rawBase + '/';
     <link
       rel="stylesheet"
       href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css"
+      integrity="sha384-tViUnnbYAV00FLIhhi3v/dWt3Jxw4gZQcNoSCxCIFNJVCx7/D55/wXsrNIRANwdD"
+      crossorigin="anonymous"
     />
   </head>
   <body>
@@ -42,11 +44,11 @@ const base = _rawBase.endsWith('/') ? _rawBase : _rawBase + '/';
         <form id="loginForm">
           <div class="form-group">
             <label class="form-label" for="email">Email</label>
-            <input class="form-input" id="email" name="email" type="email" required autofocus />
+            <input class="form-input" id="email" name="email" type="email" autocomplete="email" required autofocus />
           </div>
           <div class="form-group">
             <label class="form-label" for="password">Contrasena</label>
-            <input class="form-input" id="password" name="password" type="password" required />
+            <input class="form-input" id="password" name="password" type="password" autocomplete="current-password" required />
           </div>
           <button type="submit" class="btn btn-primary btn-lg w-full mt-4" id="submitBtn">
             Iniciar sesion <span style="font-size:1.2em">&#8594;</span>

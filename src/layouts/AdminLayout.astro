@@ -33,6 +33,8 @@ const configs: SiteConfigMap = await loadSiteConfigs();
     <link
       rel="stylesheet"
       href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css"
+      integrity="sha384-tViUnnbYAV00FLIhhi3v/dWt3Jxw4gZQcNoSCxCIFNJVCx7/D55/wXsrNIRANwdD"
+      crossorigin="anonymous"
     />
   </head>
   <body>
@@ -133,15 +135,13 @@ const configs: SiteConfigMap = await loadSiteConfigs();
         if (logoutBtn) {
           logoutBtn.addEventListener('click', async function () {
             try {
-              const { supabase } = await import(/* @vite-ignore */ base + 'src/lib/supabase.ts');
-              // Fallback: usar el cliente global si existe
               if (window.__supabaseClient) {
                 await window.__supabaseClient.auth.signOut();
               }
-              window.location.href = base + 'admin/login';
             } catch (e) {
-              window.location.href = base + 'admin/login';
+              console.warn('[admin] error al cerrar sesion:', e);
             }
+            window.location.href = base + 'admin/login';
           });
         }
 

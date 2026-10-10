@@ -55,6 +55,7 @@ const consultationUrl = `${base}formulario-consulta/`;
 
   <script>
     import { supabase } from '../../lib/supabase';
+    import { escapeHtml } from '../../lib/validate';
 
     const PER_PAGE = 9;
     const _rawBase = import.meta.env.BASE_URL || '/';
@@ -100,23 +101,23 @@ const consultationUrl = `${base}formulario-consulta/`;
       const cards = articles.map((article, index) => {
         const tags = tagsArray(article.tags).slice(0, 3);
         return `
-          <a href="${base}blog/${article.slug}" class="card card-hover" style="text-decoration:none;color:inherit;display:flex;flex-direction:column;">
+          <a href="${base}blog/${encodeURIComponent(article.slug)}" class="card card-hover" style="text-decoration:none;color:inherit;display:flex;flex-direction:column;">
             ${article.featured_image
               ? `<div class="card-cover">
-                   <img src="${article.featured_image}" alt="${article.title}" loading="lazy" />
+                   <img src="${escapeHtml(article.featured_image)}" alt="${escapeHtml(article.title)}" loading="lazy" />
                  </div>`
               : `<div class="card-cover card-cover-empty">
                    <span class="card-cover-letter-sm">HB</span>
                  </div>`
             }
             <div class="flex items-center gap-2 mb-2 text-xs font-mono text-uppercase tracking-wide text-ink-muted">
-              <span>${formatDate(article.published_at)}</span>
+              <span>${escapeHtml(formatDate(article.published_at))}</span>
             </div>
-            <h3 class="font-display text-lg font-extrabold leading-tight mb-2 line-clamp-2">${article.title}</h3>
-            <p class="text-sm text-ink-muted line-clamp-2 mb-3">${excerptFallback(article)}</p>
+            <h3 class="font-display text-lg font-extrabold leading-tight mb-2 line-clamp-2">${escapeHtml(article.title)}</h3>
+            <p class="text-sm text-ink-muted line-clamp-2 mb-3">${escapeHtml(excerptFallback(article))}</p>
             ${tags.length > 0
               ? `<div class="flex flex-wrap gap-1">
-                   ${tags.map(t => `<span class="tag tag-default tag-sm">${t}</span>`).join('')}
+                   ${tags.map(t => `<span class="tag tag-default tag-sm">${escapeHtml(t)}</span>`).join('')}
                  </div>`
               : ''}
             <span class="card-readmore">Leer mas <span class="btn-arrow">&#8594;</span></span>
@@ -163,7 +164,7 @@ const consultationUrl = `${base}formulario-consulta/`;
         .range(from, to);
 
       if (error) {
-        mount.innerHTML = `<div class="card text-center"><p class="text-sm text-ink-muted">Error al cargar articulos: ${error.message}</p></div>`;
+        mount.innerHTML = `<div class="card text-center"><p class="text-sm text-ink-muted">Error al cargar articulos: ${escapeHtml(error.message)}</p></div>`;
         return;
       }
 

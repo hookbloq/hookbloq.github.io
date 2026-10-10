@@ -2,6 +2,7 @@
 import { supabase } from '../lib/supabase';
 import type { Link } from '../lib/supabase';
 import { loadSiteConfigs } from '../lib/site-config';
+import { isSafeUrl } from '../lib/validate';
 
 const configs = await loadSiteConfigs();
 const _rawBase = import.meta.env.BASE_URL || '/';
@@ -335,13 +336,15 @@ function resolveUrl(url: string): string {
             </div>
           ) : (
             activeLinks.map((link: Link) => {
-              const resolved = resolveUrl(link.url);
               const isInternal = link.url.startsWith('/') && !link.url.startsWith('//');
+              const safe = isSafeUrl(link.url);
+              const href = !safe ? '#' : isInternal ? resolveUrl(link.url) : link.url;
+              const external = safe && !isInternal;
               return (
               <a
-                href={resolved}
-                target={isInternal ? undefined : '_blank'}
-                rel={isInternal ? undefined : 'noopener noreferrer'}
+                href={href}
+                target={external ? '_blank' : undefined}
+                rel={external ? 'noopener noreferrer' : undefined}
                 class="link-item"
               >
                 {link.icon && (

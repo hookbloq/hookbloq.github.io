@@ -191,10 +191,14 @@ const updatedTs = article.updated_at;
               existingImageDiv.querySelector('img').src = data.featured_image;
               existingImageDiv.querySelector('img').alt = data.title;
             } else if (existingSection) {
-              // Inyectar la imagen antes del section de contenido
+              // Inyectar la imagen antes del section de contenido (via DOM, sin HTML crudo)
               const imgWrap = document.createElement('div');
               imgWrap.style.cssText = 'margin:2rem auto;text-align:center;';
-              imgWrap.innerHTML = `<img src="${data.featured_image}" alt="${data.title}" style="display:block;width:100%;max-width:42rem;height:auto;max-height:600px;margin:0 auto;border:3px solid var(--color-border);box-shadow:var(--shadow-brutal);" />`;
+              const img = document.createElement('img');
+              img.src = data.featured_image;
+              img.alt = data.title;
+              img.style.cssText = 'display:block;width:100%;max-width:42rem;height:auto;max-height:600px;margin:0 auto;border:3px solid var(--color-border);box-shadow:var(--shadow-brutal);';
+              imgWrap.appendChild(img);
               existingSection.parentNode.insertBefore(imgWrap, existingSection);
             }
           }

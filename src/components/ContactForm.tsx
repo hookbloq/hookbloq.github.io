@@ -142,6 +142,7 @@ export default function ContactForm() {
             name="name"
             type="text"
             placeholder="Tu nombre"
+            autoComplete="name"
             required
             value={form.name}
             onChange={(e) => update('name', e.target.value)}
@@ -158,6 +159,7 @@ export default function ContactForm() {
             name="email"
             type="email"
             placeholder="tu@email.com"
+            autoComplete="email"
             required
             value={form.email}
             onChange={(e) => update('email', e.target.value)}
@@ -177,7 +179,8 @@ export default function ContactForm() {
             name="phone"
             type="tel"
             placeholder="+57 300 0000000"
-            value={form.phone}
+            autoComplete="tel"
+            value={form.phone ?? ''}
             onChange={(e) => update('phone', e.target.value)}
             maxLength={30}
           />
@@ -190,7 +193,8 @@ export default function ContactForm() {
             className="form-input"
             id="country"
             name="country"
-            value={form.country}
+            value={form.country ?? ''}
+            autoComplete="country"
             onChange={(e) => update('country', e.target.value)}
           >
             <option value="">Selecciona tu pais</option>

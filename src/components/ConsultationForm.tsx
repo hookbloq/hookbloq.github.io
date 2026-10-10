@@ -282,6 +282,15 @@ function FieldCard({
           value={value}
           onChange={(e) => onChange(e.target.value)}
           maxLength={field.maxLength}
+          autoComplete={
+            field.key === 'name'
+              ? 'name'
+              : field.type === 'email'
+                ? 'email'
+                : field.type === 'tel'
+                  ? 'tel'
+                  : undefined
+          }
         />
       ) : field.type === 'select' ? (
         <select
@@ -291,6 +300,7 @@ function FieldCard({
           required={isRequired}
           value={value}
           onChange={(e) => onChange(e.target.value)}
+          autoComplete="country"
         >
           <option value="">{field.placeholder ?? 'Selecciona...'}</option>
           {(field.options ?? []).map((opt) => (
