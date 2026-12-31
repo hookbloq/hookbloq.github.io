@@ -38,7 +38,7 @@ import AdminLayout from '../../../layouts/AdminLayout.astro';
 
     async function init() {
       const { data: { session } } = await supabase.auth.getSession();
-      if (!session?.user) {
+      if (!session?.user || session.user.app_metadata?.role !== 'admin') {
         window.location.href = getLoginUrl();
         return;
       }

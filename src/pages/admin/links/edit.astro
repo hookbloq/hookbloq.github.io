@@ -114,7 +114,9 @@ import AdminLayout from '../../../layouts/AdminLayout.astro';
     let linkId: number | null = null;
 
     function showMsg(msg: string, type: 'success' | 'error' = 'success') {
-      alertMount.innerHTML = `<div class="alert alert-${type}">${msg}</div>`;
+      alertMount.innerHTML = `<div class="alert alert-${type}"></div>`;
+      const alertEl = alertMount.firstElementChild;
+      if (alertEl) alertEl.textContent = msg;
       if (type === 'success') setTimeout(() => { alertMount.innerHTML = ''; }, 5000);
     }
 
@@ -149,7 +151,7 @@ import AdminLayout from '../../../layouts/AdminLayout.astro';
 
     async function init() {
       const { data: { session } } = await supabase.auth.getSession();
-      if (!session?.user) {
+      if (!session?.user || session.user.app_metadata?.role !== 'admin') {
         window.location.href = getLoginUrl();
         return;
       }

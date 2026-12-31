@@ -3,6 +3,7 @@ import '../styles/app.css';
 import Navbar from '../components/Navbar.astro';
 import Footer from '../components/Footer.astro';
 import { loadSiteConfigs } from '../lib/site-config';
+import { CSP_META } from '../lib/csp';
 
 export interface Props {
   title?: string;
@@ -19,6 +20,7 @@ const base = _rawBase.endsWith('/') ? _rawBase : _rawBase + '/';
 <html lang="es">
   <head>
     <meta charset="UTF-8" />
+    <meta http-equiv="Content-Security-Policy" content={CSP_META} />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>{title} | HookBloq - Automatizacion con IA</title>
     <meta name="description" content={description} />

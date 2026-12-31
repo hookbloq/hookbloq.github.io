@@ -1,5 +1,6 @@
 ---
 import '../../styles/admin.css';
+import { CSP_META } from '../../lib/csp';
 
 const _rawBase = import.meta.env.BASE_URL || '/';
 const base = _rawBase.endsWith('/') ? _rawBase : _rawBase + '/';
@@ -9,9 +10,19 @@ const base = _rawBase.endsWith('/') ? _rawBase : _rawBase + '/';
 <html lang="es">
   <head>
     <meta charset="UTF-8" />
+    <meta http-equiv="Content-Security-Policy" content={CSP_META} />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Login - HookBloq Admin</title>
     <meta name="robots" content="noindex, nofollow" />
+    <script is:inline>
+      (function () {
+        try {
+          if (window.top !== window.self) window.top.location.href = window.location.href;
+        } catch (e) {
+          document.documentElement.style.display = 'none';
+        }
+      })();
+    </script>
     <link rel="icon" type="image/svg+xml" href={`${base}favicon.svg`} />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -68,7 +79,9 @@ const base = _rawBase.endsWith('/') ? _rawBase : _rawBase + '/';
 
       function showError(msg: string) {
         if (!alertMount) return;
-        alertMount.innerHTML = `<div class="alert alert-error mb-4">${msg}</div>`;
+        alertMount.innerHTML = '<div class="alert alert-error mb-4"></div>';
+        const alertEl = alertMount.firstElementChild;
+        if (alertEl) alertEl.textContent = msg;
       }
 
       function clearError() {
@@ -79,7 +92,11 @@ const base = _rawBase.endsWith('/') ? _rawBase : _rawBase + '/';
       (async function checkSession() {
         const { data: { session } } = await supabase.auth.getSession();
         if (session?.user) {
-          window.location.href = base + 'admin';
+          if (session.user.app_metadata?.role === 'admin') {
+            window.location.href = base + 'admin';
+          } else {
+            await supabase.auth.signOut();
+          }
         }
       })();
 
@@ -105,6 +122,10 @@ const base = _rawBase.endsWith('/') ? _rawBase : _rawBase + '/';
           const { data, error } = await supabase.auth.signInWithPassword({ email, password });
           if (error) throw error;
           if (!data.user) throw new Error('No se recibio usuario');
+          if (data.user.app_metadata?.role !== 'admin') {
+            await supabase.auth.signOut();
+            throw new Error('No autorizado');
+          }
 
           // Redirigir al dashboard
           window.location.href = base + 'admin';

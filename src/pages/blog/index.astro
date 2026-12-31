@@ -55,7 +55,7 @@ const consultationUrl = `${base}formulario-consulta/`;
 
   <script>
     import { supabase } from '../../lib/supabase';
-    import { escapeHtml } from '../../lib/validate';
+    import { escapeHtml, isSafeUrl } from '../../lib/validate';
 
     const PER_PAGE = 9;
     const _rawBase = import.meta.env.BASE_URL || '/';
@@ -102,7 +102,7 @@ const consultationUrl = `${base}formulario-consulta/`;
         const tags = tagsArray(article.tags).slice(0, 3);
         return `
           <a href="${base}blog/${encodeURIComponent(article.slug)}" class="card card-hover" style="text-decoration:none;color:inherit;display:flex;flex-direction:column;">
-            ${article.featured_image
+            ${article.featured_image && isSafeUrl(article.featured_image)
               ? `<div class="card-cover">
                    <img src="${escapeHtml(article.featured_image)}" alt="${escapeHtml(article.title)}" loading="lazy" />
                  </div>`

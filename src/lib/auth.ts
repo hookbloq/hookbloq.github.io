@@ -47,11 +47,13 @@ export function onAuthChange(callback: (user: AuthUser | null) => void): () => v
 
 function mapUser(user: User): AuthUser {
   const metadata = user.user_metadata ?? {};
+  const appMetadata = (user.app_metadata ?? {}) as Record<string, unknown>;
   return {
     id: user.id,
     email: user.email ?? '',
     name: metadata.name ?? 'Admin',
-    role: metadata.role ?? 'user',
+    // El rol de autorizacion vive en app_metadata (no editable por el usuario).
+    role: typeof appMetadata.role === 'string' ? appMetadata.role : 'user',
   };
 }
 

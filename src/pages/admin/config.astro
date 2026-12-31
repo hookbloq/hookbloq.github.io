@@ -65,13 +65,15 @@ const configs = await loadSiteConfigs();
     const alertMount = document.getElementById('alertMount')!;
 
     function showMsg(msg: string, type: 'success' | 'error' = 'success') {
-      alertMount.innerHTML = `<div class="alert alert-${type}">${msg}</div>`;
+      alertMount.innerHTML = `<div class="alert alert-${type}"></div>`;
+      const alertEl = alertMount.firstElementChild;
+      if (alertEl) alertEl.textContent = msg;
       if (type === 'success') setTimeout(() => { alertMount.innerHTML = ''; }, 4000);
     }
 
     (async function init() {
       const { data: { session } } = await supabase.auth.getSession();
-      if (!session?.user) {
+      if (!session?.user || session.user.app_metadata?.role !== 'admin') {
         window.location.href = getLoginUrl();
         return;
       }

@@ -26,13 +26,19 @@ Los `<script is:inline>` de Astro y los scripts inline del admin requieren
 `'unsafe-inline'` en `script-src` (el build es estático, no hay nonces). Los
 dominios permitidos son los CDN realmente usados + el backend de Supabase.
 
+> En GitHub Pages no se aplican cabeceras HTTP (y `_headers` solo lo usa
+> Cloudflare Pages). Como mitigacion en el propio sitio se incluye
+> `<meta http-equiv="Content-Security-Policy">` en los layouts/paginas y un
+> framebuster JS en el admin. El `frame-ancestors` real sigue requiriendo
+> Cloudflare delante.
+
 ```
 default-src 'self';
 script-src 'self' 'unsafe-inline' https://unpkg.com https://cdnjs.cloudflare.com;
 style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net https://unpkg.com https://cdnjs.cloudflare.com;
 font-src 'self' https://fonts.gstatic.com https://cdn.jsdelivr.net data:;
 img-src 'self' data: https:;
-connect-src 'self' https://dbeljxhhowaputratkqu.supabase.co https://*.supabase.co;
+connect-src 'self' https://dbeljxhhowaputratkqu.supabase.co https://*.supabase.co wss://*.supabase.co;
 frame-ancestors 'none';
 base-uri 'self';
 form-action 'self';
@@ -57,7 +63,7 @@ const CSP = [
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net https://unpkg.com https://cdnjs.cloudflare.com",
   "font-src 'self' https://fonts.gstatic.com https://cdn.jsdelivr.net data:",
   "img-src 'self' data: https:",
-  "connect-src 'self' https://dbeljxhhowaputratkqu.supabase.co https://*.supabase.co",
+  "connect-src 'self' https://dbeljxhhowaputratkqu.supabase.co https://*.supabase.co wss://*.supabase.co",
   "frame-ancestors 'none'",
   "base-uri 'self'",
   "form-action 'self'",

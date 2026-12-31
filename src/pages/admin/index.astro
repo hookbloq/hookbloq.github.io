@@ -23,18 +23,19 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
     async function init() {
       // Verificar sesion
       const { data: { session } } = await supabase.auth.getSession();
-      if (!session?.user) {
+      if (!session?.user || session.user.app_metadata?.role !== 'admin') {
         window.location.href = getLoginUrl();
         return;
       }
 
       const user = session.user;
       const metadata = user.user_metadata ?? {};
+      const appMetadata = (user.app_metadata ?? {}) as Record<string, unknown>;
       const userInfo = {
         id: user.id,
         email: user.email ?? '',
         name: metadata.name ?? 'Admin',
-        role: metadata.role ?? 'user',
+        role: typeof appMetadata.role === 'string' ? appMetadata.role : 'user',
       };
 
       // Inyectar info del usuario en el sidebar
