@@ -1,7 +1,6 @@
 ---
 import PublicLayout from '../layouts/PublicLayout.astro';
 import ContactForm from '../components/ContactForm.tsx';
-import WorkflowDemo from '../components/WorkflowDemo.astro';
 import { supabase, type Article } from '../lib/supabase';
 import { cleanWhatsAppNumber, loadSiteConfigs } from '../lib/site-config';
 
@@ -90,8 +89,6 @@ const consultationUrl = `${base}formulario-consulta/`;
         </div>
       </div>
     </div>
-
-    <WorkflowDemo />
 
     <div class="marquee-wrap">
       <div class="marquee-track">
